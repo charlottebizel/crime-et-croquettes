@@ -204,6 +204,27 @@ def etat_partie(partie, joueur) -> dict:
     }
 
 
+def suspect_dans_partie(partie, suspect) -> dict:
+    """Un suspect au format spec §6.2, état actuel (après une question par exemple)."""
+    etat = EtatSuspect.objects.select_related("suspect").get(partie=partie, suspect=suspect)
+    return _suspect(etat, _suspects_interroges(partie))
+
+
+def nouvelles_entrees(entrees: list[EntreeCarnet]) -> list[dict]:
+    """Entrées que l'on vient de créer, au format §6.4, la plus récente d'abord.
+
+    Personne ne les a encore jugées : pas d'avis, pas de note.
+    """
+    ids = [e.pk for e in entrees]
+    rechargees = (
+        EntreeCarnet.objects.filter(pk__in=ids)
+        .select_related("carte", "suspect_source")
+        .prefetch_related("liens_suspects", "liens_objets", "liens_lieux")
+        .order_by("-cree_le", "-pk")
+    )
+    return [entree(e, None) for e in rechargees]
+
+
 def interrogatoire(partie, suspect) -> dict:
     """GET /api/parties/<pk>/suspects/<sid>/ : un suspect et sa conversation."""
     etat = EtatSuspect.objects.select_related("suspect").get(partie=partie, suspect=suspect)

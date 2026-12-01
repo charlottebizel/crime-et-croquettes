@@ -228,7 +228,7 @@ Toutes les adresses se construisent à partir de **l'adresse de la partie** `P` 
 |---|---|---|---|---|
 | GET | `P` | — | état de la partie : clés du §6.1 **sauf** `suspect_courant` et `echanges`, plus `mode_demo` | démo ✅, réel ✅ (`jeu/lecture.py`) |
 | GET | `P` `suspects/<sid>/` | — | `{"suspect": §6.2, "echanges": [§6.3…]}` | démo ✅, réel ✅ |
-| POST | `P` `suspects/<sid>/question/` | `{"question": "…"}` (1 à 300 caractères) | `{"echange": [question §6.3, réponse §6.3], "suspect": §6.2 à jour, "nouvelles_entrees": [§6.4…], "compteurs": §6.6}` | à faire (appelle `jeu.services.interroger_suspect`) |
+| POST | `P` `suspects/<sid>/question/` | `{"question": "…"}` (1 à 300 caractères) | `{"echange": [question §6.3, réponse §6.3], "suspect": §6.2 à jour, "nouvelles_entrees": [§6.4…], "compteurs": §6.6}` | réel ✅ (LB-007, appelle `jeu.services.interroger_suspect`) ; démo → 405 |
 | POST | `P` `cartes/tirer/` | `{}` | `{"carte": {code, titre, texte, etiquette}, "entree": §6.4, "compteurs": §6.6}` | à faire |
 | POST | `P` `carnet/<eid>/avis/` | `{"avis": "fiable"\|"douteux"\|"faux"\|"", "note"?: "…"}` | `{"entree": §6.4 à jour}` | à faire |
 | POST | `P` `fiche/<cid>/` | `{}` | `{"case": {id, nom, etat}}` (l'état tourne : inconnu → barre → valide → inconnu) | à faire |
@@ -244,9 +244,12 @@ Règles communes :
 | Saisie invalide (question vide ou trop longue) | 400 | `saisie` |
 | Non connecté | 401 | `connexion` |
 | Partie d'un autre joueur, partie terminée | 403 | `interdit` |
-| Quota du palier atteint | 403 | `quota` |
+| Quota du palier atteint (palier de l'**hôte**, vérifié avant l'appel IA) | 403 | `quota` |
+| Action sur la démo (lecture seule) | 405 | `demo` |
 | Élément inconnu | 404 | `introuvable` |
-| Erreur IA (§7.5) | 503 (`delai`, `panne`), 402 (`credit`), 502 (`invalide`) | `delai`, `panne`, `credit`, `invalide` |
+| Erreur IA (§7.5) | 503 (`delai`, `panne`), 402 (`credit`), 502 (`invalide`) | `delai`, `panne`, `credit`, `invalide` (une erreur du fournisseur pas encore classée → `panne`) |
+
+Côté code : `jeu/services.py` lève une `ErreurJeu` (`SaisieInvalide`, `ActionInterdite`, `QuotaAtteint`, avec `type_erreur` et un message pour le joueur) ; `jeu/api.py` la traduit en statut HTTP. Les vues n'écrivent jamais de règle du jeu elles-mêmes.
 
 Le frontend a déjà le code de ces appels (`static/js/jeu/composants/EcranPartie.js`), testé dans le navigateur avec des réponses simulées : il suffit que les endpoints réels respectent ce tableau.
 

@@ -6,23 +6,52 @@ les écrans de jeu et dialogue avec le serveur en JSON. Le contrat complet
 (adresses, corps des requêtes et des réponses, erreurs) est dans
 docs/specification.md §5.4.
 
-Pour l'instant, en lecture seule :
-  - la partie de démonstration, sans base de données ni IA (jeu/demo.py) ;
-  - les vraies parties, lues en base (jeu/lecture.py), pour leurs joueurs.
-Les écritures (question, carte, avis, fiche, accusation) suivront la même
-forme ; elles appelleront jeu/services.py.
+Contenu :
+  - la partie de démonstration, sans base de données ni IA (jeu/demo.py),
+    en lecture seule : ses actions répondent 405 ;
+  - les vraies parties, lues en base (jeu/lecture.py), pour leurs joueurs ;
+  - écriture : poser une question à un suspect (LB-007), qui appelle
+    jeu/services.py. Les autres écritures (carte, avis, fiche, accusation)
+    suivront la même forme.
 
 Format d'erreur commun à toute l'API :
     {"erreur": {"type": "<code court>", "message": "<phrase pour le joueur>"}}
 Jamais de stack trace : le message est écrit pour être affiché tel quel.
 """
 
-from django.http import JsonResponse
-from django.views.decorators.http import require_GET
+import json
 
-from . import demo, lecture
+from django.http import JsonResponse
+from django.views.decorators.http import require_GET, require_POST
+
+from ia.erreurs import ErreurIA
+
+from . import demo, lecture, services
 from .models import Partie, Suspect
 from .services import assurer_fiche
+
+# Refus des règles du jeu (services.ErreurJeu) → statut HTTP (spec §5.4).
+STATUT_ERREUR_JEU = {"saisie": 400, "interdit": 403, "quota": 403}
+
+# Erreurs de l'IA (spec §7.5) : statut HTTP et message pour le joueur.
+# Le détail technique reste dans le journal AppelIA, jamais dans la réponse.
+ERREURS_IA = {
+    "delai": (503, "Le suspect met trop de temps à répondre. Réessayez dans un instant."),
+    "panne": (
+        503,
+        "Le service d'IA est momentanément indisponible. "
+        "Vous pouvez continuer à consulter vos indices et votre fiche.",
+    ),
+    "credit": (
+        402,
+        "Le crédit IA du jeu est épuisé. "
+        "Les interrogatoires sont suspendus, le reste du jeu fonctionne.",
+    ),
+    "invalide": (
+        502,
+        "Le suspect a marmonné une réponse incompréhensible. Reformulez votre question.",
+    ),
+}
 
 
 def reponse_erreur(type_erreur: str, message: str, statut: int) -> JsonResponse:
@@ -86,3 +115,68 @@ def interrogatoire(request, pk: int, suspect_id: int):
     if suspect is None:
         return reponse_erreur("introuvable", "Ce suspect ne fait pas partie de l'enquête.", 404)
     return JsonResponse(lecture.interrogatoire(partie, suspect))
+
+
+def demo_lecture_seule(request, **parametres):
+    """Actions de la démo (question, carte…) : refusées, la démo ne s'enregistre pas."""
+    return reponse_erreur(
+        "demo",
+        "La partie de démonstration est en lecture seule : créez un compte pour mener l'enquête.",
+        405,
+    )
+
+
+def _lire_corps(request) -> dict | None:
+    """Corps JSON de la requête, ou None s'il est illisible ou n'est pas un objet."""
+    try:
+        corps = json.loads(request.body or b"{}")
+    except (ValueError, UnicodeDecodeError):
+        return None
+    return corps if isinstance(corps, dict) else None
+
+
+@require_POST
+def poser_question(request, pk: int, suspect_id: int):
+    """POST /api/parties/<pk>/suspects/<id>/question/ — interroger un suspect (spec §5.4).
+
+    Corps : {"question": "…"} (1 à 300 caractères).
+    Réponse : {"echange": [question, réponse], "suspect", "nouvelles_entrees", "compteurs"}.
+    En cas d'erreur, rien n'est enregistré dans la partie et le compteur de
+    questions ne bouge pas ; l'écran garde la question dans le champ (O5).
+    """
+    partie, erreur = _partie_du_joueur(request, pk)
+    if erreur:
+        return erreur
+    suspect = Suspect.objects.filter(pk=suspect_id, enquete_id=partie.enquete_id).first()
+    if suspect is None:
+        return reponse_erreur("introuvable", "Ce suspect ne fait pas partie de l'enquête.", 404)
+
+    corps = _lire_corps(request)
+    question = corps.get("question") if corps else None
+    if not isinstance(question, str):
+        return reponse_erreur("saisie", "Écrivez votre question avant de l'envoyer.", 400)
+
+    try:
+        resultat = services.interroger_suspect(partie, suspect, question, request.user)
+    except services.ErreurJeu as refus:
+        statut = STATUT_ERREUR_JEU.get(refus.type_erreur, 400)
+        return reponse_erreur(refus.type_erreur, str(refus), statut)
+    except ErreurIA as panne:
+        # Erreur pas encore classée (S4, tâche « 4 erreurs IA ») → « panne ».
+        type_erreur = panne.type_erreur if panne.type_erreur in ERREURS_IA else "panne"
+        statut, message = ERREURS_IA[type_erreur]
+        return reponse_erreur(type_erreur, message, statut)
+
+    # La réponse « a ajouté au carnet » si elle a produit au moins un indice.
+    avec_carnet = {resultat.reponse.pk} if resultat.entrees else set()
+    return JsonResponse(
+        {
+            "echange": [
+                lecture.message(resultat.question, avec_carnet),
+                lecture.message(resultat.reponse, avec_carnet),
+            ],
+            "suspect": lecture.suspect_dans_partie(partie, suspect),
+            "nouvelles_entrees": lecture.nouvelles_entrees(resultat.entrees),
+            "compteurs": lecture.compteurs(partie),
+        }
+    )
