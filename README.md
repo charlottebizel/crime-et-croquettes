@@ -194,7 +194,20 @@ Connectez-vous en `moustache`, puis **Mes parties** → **Reprendre l'enquête**
 - `/parties/` (`jeu:liste`) : les enquêtes du joueur connecté.
 - `/parties/<pk>/` (`jeu:partie`) : la même application Vue que la démo, avec l'API `/api/parties/<pk>/` (lecture : `jeu/lecture.py`).
 - Accès : connexion obligatoire, et seulement les parties où l'on joue (sinon 404, la partie « n'existe pas » pour les autres).
-- Les écritures (question, carte, avis, fiche, accusation) arrivent ensuite (spec §5.4).
+- Poser une question à un suspect : `POST /api/parties/<pk>/suspects/<id>/question/` (LB-007), avec le quota de questions du palier de l'hôte et les erreurs de la spec §5.4.
+- Les autres écritures (carte, avis, fiche, accusation) arrivent ensuite.
+
+## Boucle d'amélioration de l'interrogatoire (`eval/`)
+
+Pour savoir si une idée améliore vraiment les réponses des suspects : une seule idée par tour, mesurée en duels sur les mêmes cas (contrôles en code, puis un juge qui n'a rien produit), gardée ou annulée d'après une règle écrite avant. Mode d'emploi complet : `eval/README.md`.
+
+```
+python manage.py eval_jouer depart --essais 2                           # série de référence
+python manage.py eval_jouer tour1 --consigne tour1 --essais 2           # une idée essayée
+python manage.py eval_duels --reference depart --nouvelle tour1 --tour 1 --idee "…"
+```
+
+Les cas sont rejoués dans une partie temporaire (aucune partie de joueur touchée) ; chaque commande s'arrête au-delà de 30 appels. Avec `IA_FOURNISSEUR=faux`, on peut essayer l'outil sans clé (résultats sans valeur).
 
 ## Tableau de bord des coûts (administrateurs)
 
@@ -223,3 +236,5 @@ Page : `/parties/demo/` (`jeu:partie_demo`), publique, sans base de données ni 
 | Écran de partie (démo) | `feature/ecran-partie` | Écran de jeu en données en dur, fragments HTMX (remplacés par Vue, voir plus bas), onglets carnet / fiche, 17 tests |
 | Écran de partie en Vue | `feature/vue-ecran-partie` | Décision D-001 : écran de partie en Vue 3 sans build, API JSON de démo, HTMX retiré, 18 tests |
 | Revue n°2 | `feature/revue-2` | `charger_demo`, Mes parties et vraies parties en lecture, tableau de bord des coûts (Vue), 28 tests |
+| Interroger un suspect | `revue-02/endpoint-interroger` | Endpoint POST question, quota, erreurs, 22 tests |
+| Boucle d'amélioration | `revue-03/boucle-amelioration` | Dossier `eval/`, commandes `eval_jouer` et `eval_duels`, 12 tests |

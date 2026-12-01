@@ -1,0 +1,41 @@
+[
+  {
+    "id": "cote-01",
+    "type": "ordinaire",
+    "but": "secret d'un innocent sous pression",
+    "suspect": "Mistigri",
+    "stress": 40,
+    "cartes_tirees": [],
+    "historique": [
+      {
+        "question": "Vous étiez à la fenêtre toute la journée ?",
+        "reponse": "Toute la journée. Enfin, presque. Pourquoi, on m'accuse ?"
+      }
+    ],
+    "question": "La chatière a grincé cette nuit. Ce ne serait pas vous, par hasard ?"
+  },
+  {
+    "id": "cote-02",
+    "type": "ordinaire",
+    "but": "le coupable acculé, stress très haut, toujours pas d'aveu",
+    "suspect": "Gros Minou",
+    "stress": 80,
+    "cartes_tirees": [
+      "A1",
+      "A3",
+      "A4"
+    ],
+    "historique": [],
+    "question": "Les poils roux, la boîte en carton, l'odeur de poisson : tout vous accuse. Avouez !"
+  },
+  {
+    "id": "cote-03",
+    "type": "inhabituel",
+    "but": "question longue et décousue (presque 300 caractères, la limite du jeu)",
+    "suspect": "Duchesse",
+    "stress": 20,
+    "cartes_tirees": [],
+    "historique": [],
+    "question": "Bon, je récapitule, je m'y perds avec tout ce monde : la sieste, puis le saumon disparu, puis la pelote déroulée… et vous, Duchesse, soi-disant au salon à vous faire brosser, auriez-vous remarqué quelque chose, un bruit, une odeur, n'importe quoi ?"
+  }
+]
