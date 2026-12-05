@@ -13,11 +13,13 @@
 | LB-004 | Mes parties et vraies parties en lecture | en review (PR #19) ; reste : endpoints POST |
 | LB-005 | Tableau de bord des coûts | en cours (capture avec vrais coûts à faire, après connexion à OpenRouter) |
 | LB-007 | Endpoint « Interroger un suspect » (POST question) | écrit et vérifié (138 tests), à pousser sur `revue-02/endpoint-interroger` (base `revue-02/oeil-mot-de-passe`) |
+| LB-008 | Boucle d'amélioration de l'interrogatoire (`eval/`) | outils écrits et testés (150 tests) ; à pousser sur `revue-03/boucle-amelioration` ; vraies séries en attente de la clé OpenRouter |
 | LB-006 | Icône œil sur les mots de passe | en review (PR #21 sur `revue-02/oeil-mot-de-passe`, base `feature/revue-2`, à fusionner après #19 ; remplace #20) |
 
 ## Prochaine action
 
 1. Pousser LB-007 et ouvrir sa PR (base `revue-02/oeil-mot-de-passe`), review Charlotte.
 2. Rappeler à Charlotte : fusionner dans l'ordre #18 → #19 → #21 → LB-007, et régler la protection de `main` (mon approbation ne compte pas).
-3. LB-008 : endpoint « Tirer une carte ».
-4. Après déploiement : `charger_demo` sur Render (`DEMO_MOT_DE_PASSE` défini avant) ; capture du tableau de bord avec de vrais coûts OpenRouter.
+3. LB-008 : faire valider la règle de `eval/regle.json` par Charlotte, récupérer la clé OpenRouter, jouer la boucle (à montrer le 15 décembre).
+4. LB-009 : endpoint « Tirer une carte ».
+5. Après déploiement : `charger_demo` sur Render (`DEMO_MOT_DE_PASSE` défini avant) ; capture du tableau de bord avec de vrais coûts OpenRouter.

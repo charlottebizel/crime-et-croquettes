@@ -40,6 +40,10 @@ Prix relevés sur l'API publique d'OpenRouter (`/api/v1/models`) le 10/11/2026, 
 
 Ordre de grandeur : 1 € (~1,15 $) ≈ 3 000 questions ou ~130 parties Free.
 
+## Boucle d'amélioration (LB-008)
+
+La comparaison qualité / durée / prix entre `openai/gpt-6-luna` et un modèle plus gros (`openai/gpt-6-sol`) se fait avec la boucle du dossier `eval/` (voir `eval/README.md` et `eval/carnet.md`). Le tableau final sera recopié ici.
+
 ## Points ouverts
 
 - **Zero Data Retention** : la spec impose `provider: {"zdr": true, "data_collection": "deny"}`. L'API publique n'indique pas quels fournisseurs de Luna la respectent. À vérifier au premier vrai appel : si aucun ne convient, OpenRouter refuse la requête.

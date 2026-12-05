@@ -27,4 +27,4 @@ Le service existe déjà (`jeu.services.interroger_suspect`, écrit par Charlott
 
 - 2026-12-01 : écrit par l'agent. Fichiers : `jeu/api.py`, `jeu/api_urls.py`, `jeu/lecture.py`, `jeu/services.py` (fichier de Charlotte : exceptions `ErreurJeu` / `SaisieInvalide` / `ActionInterdite` / `QuotaAtteint`, qui héritent de `ValueError` pour ne rien casser, et le quota), `jeu/test_api_question.py` (22 tests). 138 tests passés, Ruff OK.
 - Pas encore fait (tâches S4 de Charlotte) : classement fin des erreurs du fournisseur (`delai`, `credit`) et `ModeErreurIA`. En attendant, une erreur du fournisseur non classée est présentée comme `panne`.
-- Suite prévue : LB-008 « Tirer une carte », même forme.
+- Suite prévue : LB-009 « Tirer une carte », même forme (LB-008 = boucle d'amélioration, demandée entre-temps par le professeur).
