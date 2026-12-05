@@ -1,8 +1,15 @@
 """
 jeu/services.py — Règles du jeu, sans HTTP (les vues appellent ces fonctions).
 
-Pour l'instant : poser une question à un suspect (spec §4, étape 4).
-La vérification du quota `questions_par_partie` arrive en S4 (tâche quotas).
+Pour l'instant :
+  - poser une question à un suspect (spec §4, étape 4), avec le quota
+    `questions_par_partie` du palier de l'hôte ;
+  - créer la fiche de déduction d'un joueur (spec §3.4, 15 cases).
+
+Les refus (saisie, partie terminée, quota) lèvent une ErreurJeu : la vue
+API la traduit en réponse JSON (type + message pour le joueur, spec §5.4).
+ErreurJeu hérite de ValueError, donc le code qui attrapait ValueError
+continue de fonctionner.
 """
 
 from dataclasses import dataclass, field
@@ -12,9 +19,38 @@ from django.db.models import F
 
 from ia import services as ia_services
 
-from .models import EntreeCarnet, EtatSuspect, Message, Partie
+from .models import CaseFiche, EntreeCarnet, EtatSuspect, Message, Partie
 
 QUESTION_MAX = 300
+
+
+class ErreurJeu(ValueError):
+    """Action refusée par les règles du jeu. Le message est écrit pour le joueur."""
+
+    type_erreur = "saisie"
+
+
+class SaisieInvalide(ErreurJeu):
+    """Question vide ou trop longue."""
+
+    type_erreur = "saisie"
+
+
+class ActionInterdite(ErreurJeu):
+    """Partie terminée, élément d'une autre enquête…"""
+
+    type_erreur = "interdit"
+
+
+class QuotaAtteint(ErreurJeu):
+    """Le palier de l'hôte ne permet plus de questions dans cette partie (O4)."""
+
+    type_erreur = "quota"
+
+
+def questions_max(partie) -> int:
+    """Nombre de questions autorisées : palier de l'HÔTE (spec §6.6)."""
+    return partie.hote.profil.palier.questions_par_partie
 
 
 @dataclass
@@ -34,12 +70,21 @@ def interroger_suspect(partie, suspect, question: str, joueur, fournisseur=None)
     La vue doit déjà avoir vérifié que `joueur` participe à `partie`.
     """
     question = question.strip()
-    if not question or len(question) > QUESTION_MAX:
-        raise ValueError(f"La question doit faire entre 1 et {QUESTION_MAX} caractères.")
+    if not question:
+        raise SaisieInvalide("Écrivez votre question avant de l'envoyer.")
+    if len(question) > QUESTION_MAX:
+        raise SaisieInvalide(f"Votre question est trop longue ({QUESTION_MAX} caractères maximum).")
     if partie.statut != Partie.Statut.EN_COURS:
-        raise ValueError("Cette partie est terminée.")
+        raise ActionInterdite("Cette enquête est terminée : les suspects ne répondent plus.")
     if suspect.enquete_id != partie.enquete_id:
-        raise ValueError("Ce suspect n'appartient pas à cette enquête.")
+        raise ActionInterdite("Ce suspect n'appartient pas à cette enquête.")
+    # Quota vérifié AVANT l'appel IA : une question refusée ne coûte rien.
+    maximum = questions_max(partie)
+    if partie.questions_posees >= maximum:
+        raise QuotaAtteint(
+            f"Vous avez posé vos {maximum} questions pour cette enquête. "
+            "Il est temps de relire le carnet et de désigner le coupable !"
+        )
 
     etat = EtatSuspect.objects.get(partie=partie, suspect=suspect)
 
@@ -85,8 +130,43 @@ def interroger_suspect(partie, suspect, question: str, joueur, fournisseur=None)
             entrees.append(entree)
 
         # F() : incrément fait par la base, sûr même si deux joueurs posent
-        # une question au même moment.
-        Partie.objects.filter(pk=partie.pk).update(questions_posees=F("questions_posees") + 1)
+        # une question au même moment. Le filtre `__lt` revérifie le quota
+        # au moment d'écrire : si l'autre joueur a pris la dernière question
+        # pendant l'appel IA, rien n'est mis à jour → on annule tout.
+        mis_a_jour = Partie.objects.filter(pk=partie.pk, questions_posees__lt=maximum).update(
+            questions_posees=F("questions_posees") + 1
+        )
+        if not mis_a_jour:
+            raise QuotaAtteint(
+                f"La dernière des {maximum} questions vient d'être posée par un autre enquêteur."
+            )
     partie.refresh_from_db(fields=["questions_posees"])
 
     return ResultatQuestion(question=message_question, reponse=message_reponse, entrees=entrees)
+
+
+def assurer_fiche(partie, joueur) -> None:
+    """Crée les 15 cases de la fiche de déduction de `joueur` si elles manquent.
+
+    Spec §3.4 : une case par suspect, objet et lieu de l'enquête, état
+    « inconnu ». Sans danger si on l'appelle plusieurs fois (les cases déjà
+    présentes ne sont pas recréées) : on l'appelle au lancement de la partie,
+    quand un joueur la rejoint, et par sécurité avant d'afficher la fiche.
+    """
+    existantes = CaseFiche.objects.filter(partie=partie, joueur=joueur)
+    deja = {
+        (case.suspect_id, case.objet_id, case.lieu_id)
+        for case in existantes.only("suspect_id", "objet_id", "lieu_id")
+    }
+    enquete = partie.enquete
+    a_creer = []
+    for suspect in enquete.suspects.all():
+        if (suspect.pk, None, None) not in deja:
+            a_creer.append(CaseFiche(partie=partie, joueur=joueur, suspect=suspect))
+    for objet in enquete.objets.all():
+        if (None, objet.pk, None) not in deja:
+            a_creer.append(CaseFiche(partie=partie, joueur=joueur, objet=objet))
+    for lieu in enquete.lieux.all():
+        if (None, None, lieu.pk) not in deja:
+            a_creer.append(CaseFiche(partie=partie, joueur=joueur, lieu=lieu))
+    CaseFiche.objects.bulk_create(a_creer)

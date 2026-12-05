@@ -4,8 +4,10 @@ jeu/api_urls.py — Adresses de l'API JSON du jeu (préfixe /api/parties/).
 Règle de forme, utilisée par le frontend Vue (spec §5.4) :
     <adresse de la partie>                 → état de la partie
     <adresse de la partie>suspects/<id>/   → un suspect et sa conversation
+    <adresse de la partie>suspects/<id>/question/   → POST : poser une question
 La démo et les vraies parties suivent la même forme : seul le début change
-(/api/parties/demo/ ou /api/parties/<pk>/).
+(/api/parties/demo/ ou /api/parties/<pk>/). La démo est en lecture seule :
+ses actions répondent 405.
 """
 
 from django.urls import path
@@ -20,5 +22,17 @@ urlpatterns = [
         "demo/suspects/<int:suspect_id>/",
         api.interrogatoire_demo,
         name="interrogatoire_demo",
+    ),
+    path(
+        "demo/suspects/<int:suspect_id>/question/",
+        api.demo_lecture_seule,
+        name="question_demo",
+    ),
+    path("<int:pk>/", api.partie, name="partie"),
+    path("<int:pk>/suspects/<int:suspect_id>/", api.interrogatoire, name="interrogatoire"),
+    path(
+        "<int:pk>/suspects/<int:suspect_id>/question/",
+        api.poser_question,
+        name="question",
     ),
 ]
