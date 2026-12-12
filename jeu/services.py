@@ -4,7 +4,10 @@ jeu/services.py — Règles du jeu, sans HTTP (les vues appellent ces fonctions)
 Pour l'instant :
   - poser une question à un suspect (spec §4, étape 4), avec le quota
     `questions_par_partie` du palier de l'hôte ;
-  - créer la fiche de déduction d'un joueur (spec §3.4, 15 cases).
+  - créer la fiche de déduction d'un joueur (spec §3.4, 15 cases) ;
+  - donner un avis et une note sur une entrée du carnet (spec §4, étape 6) ;
+  - faire tourner une case de la fiche (inconnu → barré → validé → inconnu).
+Ces deux dernières actions n'appellent jamais l'IA : elles ne coûtent rien.
 
 Les refus (saisie, partie terminée, quota) lèvent une ErreurJeu : la vue
 API la traduit en réponse JSON (type + message pour le joueur, spec §5.4).
@@ -19,9 +22,18 @@ from django.db.models import F
 
 from ia import services as ia_services
 
-from .models import CaseFiche, EntreeCarnet, EtatSuspect, Message, Partie
+from .models import AvisCarnet, CaseFiche, EntreeCarnet, EtatSuspect, Message, Partie
 
 QUESTION_MAX = 300
+NOTE_MAX = 200  # AvisCarnet.note
+AVIS_POSSIBLES = {"", *AvisCarnet.Avis.values}  # "" = retirer son avis
+
+# Fiche de déduction : l'état d'une case tourne à chaque clic (spec §5.4).
+ETAT_SUIVANT = {
+    CaseFiche.Etat.INCONNU: CaseFiche.Etat.BARRE,
+    CaseFiche.Etat.BARRE: CaseFiche.Etat.VALIDE,
+    CaseFiche.Etat.VALIDE: CaseFiche.Etat.INCONNU,
+}
 
 
 class ErreurJeu(ValueError):
@@ -170,3 +182,44 @@ def assurer_fiche(partie, joueur) -> None:
         if (None, None, lieu.pk) not in deja:
             a_creer.append(CaseFiche(partie=partie, joueur=joueur, lieu=lieu))
     CaseFiche.objects.bulk_create(a_creer)
+
+
+def _partie_en_cours(partie) -> None:
+    if partie.statut != Partie.Statut.EN_COURS:
+        raise ActionInterdite("Cette enquête est terminée : le dossier est classé.")
+
+
+def donner_avis(entree, joueur, avis, note=None) -> AvisCarnet:
+    """Enregistre l'avis (et, si fournie, la note) de `joueur` sur une entrée du carnet.
+
+    L'avis est personnel (spec §3.4) : chaque joueur a au plus un AvisCarnet
+    par entrée. `note=None` garde la note déjà écrite.
+    La vue doit déjà avoir vérifié que `joueur` participe à la partie de l'entrée.
+    """
+    if not isinstance(avis, str) or avis not in AVIS_POSSIBLES:
+        raise SaisieInvalide("Choisissez un avis : fiable, douteux ou faux.")
+    if note is not None:
+        if not isinstance(note, str):
+            raise SaisieInvalide("La note doit être un texte.")
+        note = note.strip()
+        if len(note) > NOTE_MAX:
+            raise SaisieInvalide(f"Votre note est trop longue ({NOTE_MAX} caractères maximum).")
+    _partie_en_cours(entree.partie)
+
+    avis_carnet, _ = AvisCarnet.objects.get_or_create(entree=entree, joueur=joueur)
+    avis_carnet.avis = avis
+    if note is not None:
+        avis_carnet.note = note
+    avis_carnet.save()
+    return avis_carnet
+
+
+def tourner_case(case) -> CaseFiche:
+    """Passe la case de la fiche à l'état suivant (inconnu → barré → validé → inconnu).
+
+    La vue doit déjà avoir vérifié que la case appartient au joueur connecté.
+    """
+    _partie_en_cours(case.partie)
+    case.etat = ETAT_SUIVANT.get(case.etat, CaseFiche.Etat.INCONNU)
+    case.save(update_fields=["etat"])
+    return case

@@ -10,9 +10,9 @@ Contenu :
   - la partie de démonstration, sans base de données ni IA (jeu/demo.py),
     en lecture seule : ses actions répondent 405 ;
   - les vraies parties, lues en base (jeu/lecture.py), pour leurs joueurs ;
-  - écriture : poser une question à un suspect (LB-007), qui appelle
-    jeu/services.py. Les autres écritures (carte, avis, fiche, accusation)
-    suivront la même forme.
+  - écriture, via jeu/services.py : poser une question à un suspect (LB-007),
+    donner son avis sur une entrée du carnet, faire tourner une case de la
+    fiche. Les autres écritures (carte, accusation) suivront la même forme.
 
 Format d'erreur commun à toute l'API :
     {"erreur": {"type": "<code court>", "message": "<phrase pour le joueur>"}}
@@ -27,7 +27,7 @@ from django.views.decorators.http import require_GET, require_POST
 from ia.erreurs import ErreurIA
 
 from . import demo, lecture, services
-from .models import Partie, Suspect
+from .models import CaseFiche, EntreeCarnet, Partie, Suspect
 from .services import assurer_fiche
 
 # Refus des règles du jeu (services.ErreurJeu) → statut HTTP (spec §5.4).
@@ -180,3 +180,69 @@ def poser_question(request, pk: int, suspect_id: int):
             "compteurs": lecture.compteurs(partie),
         }
     )
+
+
+def _refus(refus: services.ErreurJeu) -> JsonResponse:
+    """Traduit un refus des règles du jeu en réponse JSON (spec §5.4)."""
+    return reponse_erreur(
+        refus.type_erreur, str(refus), STATUT_ERREUR_JEU.get(refus.type_erreur, 400)
+    )
+
+
+@require_POST
+def donner_avis(request, pk: int, entree_id: int):
+    """POST /api/parties/<pk>/carnet/<id>/avis/ — avis et note sur une entrée (spec §5.4).
+
+    Corps : {"avis": "fiable"|"douteux"|"faux"|"", "note"?: "…"}.
+    Réponse : {"entree": dict entrée §6.4, avec l'avis du joueur connecté}.
+    """
+    partie, erreur = _partie_du_joueur(request, pk)
+    if erreur:
+        return erreur
+    entree = (
+        EntreeCarnet.objects.filter(pk=entree_id, partie=partie)
+        .select_related("partie", "carte", "suspect_source")
+        .prefetch_related("liens_suspects", "liens_objets", "liens_lieux")
+        .first()
+    )
+    if entree is None:
+        return reponse_erreur(
+            "introuvable", "Cette entrée n'est pas dans le carnet de l'enquête.", 404
+        )
+
+    corps = _lire_corps(request)
+    if corps is None or "avis" not in corps:
+        return reponse_erreur("saisie", "Choisissez un avis : fiable, douteux ou faux.", 400)
+    avis = corps["avis"] if corps["avis"] is not None else ""
+
+    try:
+        avis_carnet = services.donner_avis(entree, request.user, avis, corps.get("note"))
+    except services.ErreurJeu as refus:
+        return _refus(refus)
+    return JsonResponse({"entree": lecture.entree(entree, avis_carnet)})
+
+
+@require_POST
+def tourner_case(request, pk: int, case_id: int):
+    """POST /api/parties/<pk>/fiche/<id>/ — fait tourner une case de SA fiche (spec §5.4).
+
+    Corps : {} (ignoré). Réponse : {"case": {"id", "nom", "etat"}}.
+    La case d'un autre joueur répond 404, comme si elle n'existait pas (spec §8).
+    """
+    partie, erreur = _partie_du_joueur(request, pk)
+    if erreur:
+        return erreur
+    case = (
+        CaseFiche.objects.filter(pk=case_id, partie=partie, joueur=request.user)
+        .select_related("partie", "suspect", "objet", "lieu")
+        .first()
+    )
+    if case is None:
+        return reponse_erreur("introuvable", "Cette case ne fait pas partie de votre fiche.", 404)
+
+    try:
+        case = services.tourner_case(case)
+    except services.ErreurJeu as refus:
+        return _refus(refus)
+    element = case.suspect or case.objet or case.lieu
+    return JsonResponse({"case": {"id": case.pk, "nom": element.nom, "etat": case.etat}})
