@@ -137,6 +137,7 @@
     <div class="conteneur pied__interieur">
       <p>Les suspects de Crimes et Croquette sont interprétés par une intelligence artificielle. Leurs réponses sont générées automatiquement et peuvent être fausses : c'est le jeu.</p>
       <p><a href="{% url 'pages:legal' %}">Mentions légales, confidentialité et transparence IA</a></p>
+      {% if user.is_authenticated %}<p><a href="{% url 'comptes:supprimer' %}">Supprimer mon compte</a></p>{% endif %}
     </div>
   </footer>
 

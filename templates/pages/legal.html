@@ -40,7 +40,7 @@
 
     <h3>Vos droits</h3>
     <p>Vous pouvez demander l'accès à vos données, leur correction, leur effacement ou leur copie dans un format lisible (portabilité). Écrivez-nous à l'adresse ci-dessus : nous répondons dans le mois.</p>
-    <p>Vous pourrez bientôt supprimer vous-même votre compte et toutes vos données avec un bouton « Supprimer mon compte » (en cours d'ajout). En attendant, une simple demande par e-mail suffit.</p>
+    <p>Vous pouvez supprimer vous-même votre compte et vos données à tout moment : {% if user.is_authenticated %}<a href="{% url 'comptes:supprimer' %}">Supprimer mon compte</a>{% else %}une fois connecté, lien « Supprimer mon compte » en bas de chaque page{% endif %}. Vos parties, notes, fiches et accusations sont effacées. Le journal des coûts de l'IA ne garde plus aucun lien vers vous, et vos questions dans la partie d'un autre joueur restent, sans votre nom.</p>
     <p>Si vous estimez que nous ne respectons pas vos droits, vous pouvez porter plainte auprès de l'Autorité de protection des données (<a href="https://www.autoriteprotectiondonnees.be">autoriteprotectiondonnees.be</a>).</p>
 
     <h2 id="ia">Transparence sur l'intelligence artificielle</h2>
