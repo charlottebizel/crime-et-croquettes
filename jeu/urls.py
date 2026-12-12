@@ -3,6 +3,7 @@ jeu/urls.py — Pages du jeu (préfixe /parties/, voir config/urls.py).
 
 Noms à utiliser dans les templates :
     {% url 'jeu:liste' %}             → /parties/          (mes parties)
+    {% url 'jeu:nouvelle' %}          → /parties/nouvelle/ (créer une enquête)
     {% url 'jeu:partie_demo' %}       → /parties/demo/     (démo publique)
     {% url 'jeu:partie' partie.pk %}  → /parties/<pk>/     (une vraie partie)
 
@@ -18,5 +19,6 @@ app_name = "jeu"
 urlpatterns = [
     path("", views.liste, name="liste"),
     path("demo/", views.partie_demo, name="partie_demo"),
+    path("nouvelle/", views.nouvelle, name="nouvelle"),
     path("<int:pk>/", views.partie, name="partie"),
 ]

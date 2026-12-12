@@ -11,14 +11,30 @@ Accès (spec §8) : les vraies parties exigent d'être connecté ET de participe
 n'existait pas (on ne révèle pas son existence).
 """
 
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.shortcuts import get_object_or_404, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.csrf import ensure_csrf_cookie
 
-from . import demo
+from ia.erreurs import ErreurIA
+
+from . import demo, services
+from .forms import NouvelleEnqueteForm
 from .models import Participation, Partie
 from .services import assurer_fiche
+
+# Erreurs de l'IA pendant la génération (spec §7.5) : message pour le joueur.
+# Le détail technique reste dans le journal AppelIA.
+ERREURS_GENERATION = {
+    "delai": "L'auteur de l'enquête met trop de temps à écrire. Réessayez dans un instant.",
+    "panne": "Le service d'IA est momentanément indisponible. Réessayez un peu plus tard, "
+    "ou jouez l'enquête de démonstration.",
+    "credit": "Le crédit IA du jeu est épuisé : la création d'enquêtes est suspendue. "
+    "Vos parties en cours restent accessibles.",
+    "invalide": "L'enquête écrite par l'IA était incohérente, même au second essai. "
+    "Réessayez, éventuellement avec un autre thème.",
+}
 
 
 @ensure_csrf_cookie
@@ -68,4 +84,42 @@ def partie(request, pk):
             "url_api": reverse("api_jeu:partie", args=[partie.pk]),
             "mode_demo": False,
         },
+    )
+
+
+@login_required
+def nouvelle(request):
+    """Créer une enquête (spec §4 étape 1) : thème + difficulté → génération IA → partie.
+
+    GET : le formulaire, avec le nombre d'enquêtes encore possibles ce mois-ci.
+    POST valide : services.creer_partie, puis redirection vers l'écran de jeu.
+    Refus (quota) ou erreur IA : le formulaire revient avec un message clair et
+    la saisie conservée (O5), jamais de stack trace.
+    """
+    if request.method == "POST":
+        formulaire = NouvelleEnqueteForm(request.POST)
+        if formulaire.is_valid():
+            try:
+                partie = services.creer_partie(
+                    request.user,
+                    formulaire.cleaned_data["theme"],
+                    formulaire.cleaned_data["difficulte"],
+                )
+            except services.ErreurJeu as refus:
+                formulaire.add_error(None, str(refus))
+            except ErreurIA as erreur:
+                message = ERREURS_GENERATION.get(erreur.type_erreur, ERREURS_GENERATION["panne"])
+                formulaire.add_error(None, message)
+            else:
+                messages.success(request, "Votre enquête est prête. À vous de jouer, inspecteur !")
+                return redirect("jeu:partie", pk=partie.pk)
+    else:
+        formulaire = NouvelleEnqueteForm()
+
+    maximum = services.parties_max(request.user)
+    restantes = max(0, maximum - services.parties_ce_mois(request.user))
+    return render(
+        request,
+        "jeu/nouvelle.html",
+        {"form": formulaire, "parties_restantes": restantes, "parties_max": maximum},
     )

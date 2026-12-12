@@ -16,6 +16,7 @@
 {% block contenu %}
 <section class="mes-parties">
   <h1 class="titre-section"><span class="titre-section__num">01</span>Mes enquêtes</h1>
+  <p><a class="btn btn--ambre" href="{% url 'jeu:nouvelle' %}">Nouvelle enquête</a></p>
 
   {% if participations %}
     <ul class="dossiers">
@@ -42,7 +43,7 @@
   {% else %}
     <div class="dossiers-vide">
       <p class="machine">Aucun dossier pour l'instant, agent.</p>
-      <p>La création d'enquêtes arrive bientôt. En attendant, essayez l'enquête de démonstration.</p>
+      <p>Ouvrez votre première enquête avec le bouton ci-dessus, ou essayez d'abord l'enquête de démonstration.</p>
       <a class="btn btn--ambre" href="{% url 'jeu:partie_demo' %}">Lancer l'enquête de démo</a>
     </div>
   {% endif %}
