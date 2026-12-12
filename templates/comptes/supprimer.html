@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% comment %}
+  =====================================================================
+  templates/comptes/supprimer.html — Supprimer mon compte (exigence O7)
+  =====================================================================
+  Vue : comptes.views.supprimer   ·   URL : comptes:supprimer
+  Contexte : form (SuppressionCompteForm, un seul champ : mot_de_passe)
+
+  Le joueur retape son mot de passe pour confirmer. La liste ci-dessous
+  doit rester fidèle aux on_delete des modèles (voir la vue) et à la
+  page légale (pages/legal.html).
+{% endcomment %}
+
+{% block titre %}Supprimer mon compte · Crimes et Croquette{% endblock %}
+
+{% block contenu %}
+<section class="page-formulaire">
+  <div class="dossier">
+    <span class="dossier__onglet">Dossier d'agent</span>
+    <span class="tampon dossier__tampon">Classement</span>
+
+    <h1 class="dossier__titre">Supprimer mon compte</h1>
+    <p class="dossier__intro machine">Agent {{ user.username }}, cette action est définitive.</p>
+
+    <p class="dossier__intro">Seront effacés : votre compte (nom d'agent, e-mail, mot de passe), vos parties, vos notes du carnet, vos fiches de déduction et vos accusations.</p>
+    <p class="dossier__mention">Le journal des coûts de l'IA garde le nombre et le coût de vos appels, sans aucun lien vers vous. Si vous avez joué dans la partie d'un autre agent, vos questions y restent, sans votre nom.</p>
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% include "composants/erreurs_formulaire.html" %}
+
+      {% for champ in form %}
+        {% include "composants/champ.html" with champ=champ %}
+      {% endfor %}
+
+      <button class="btn btn--ambre btn--large" type="submit">Supprimer définitivement mon compte</button>
+    </form>
+
+    <p class="dossier__bas"><a href="{% url 'jeu:liste' %}">Annuler et retourner à mes parties</a></p>
+  </div>
+</section>
+{% endblock %}
