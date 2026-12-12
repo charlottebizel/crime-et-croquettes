@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% comment %}
+  =====================================================================
+  templates/jeu/nouvelle.html — Nouvelle enquête (spec §4 étape 1)
+  =====================================================================
+  Vue : jeu.views.nouvelle   ·   URL : jeu:nouvelle   ·   connexion obligatoire
+  Contexte : form (NouvelleEnqueteForm : theme, difficulte),
+             parties_restantes, parties_max (quota du palier, O4)
+
+  Version minimale (backend) : la chemise « dossier » des formulaires.
+  La génération prend jusqu'à une minute : le petit script en bas désactive
+  le bouton après l'envoi (un double clic paierait deux générations).
+{% endcomment %}
+
+{% block titre %}Nouvelle enquête · Crimes et Croquette{% endblock %}
+
+{% block contenu %}
+<section class="page-formulaire">
+  <div class="dossier">
+    <span class="dossier__onglet">Nouvelle affaire</span>
+    <span class="tampon dossier__tampon">À instruire</span>
+
+    <h1 class="dossier__titre">Ouvrir une enquête</h1>
+    <p class="dossier__intro machine">Choisissez un thème : une IA écrit l'affaire, les cinq suspects et les pièces à conviction.</p>
+    <p class="dossier__mention">Enquêtes restantes ce mois-ci : <strong>{{ parties_restantes }} / {{ parties_max }}</strong>. N'écrivez aucune donnée personnelle dans le thème : il est envoyé à un service d'IA.</p>
+
+    <form method="post" novalidate id="form-nouvelle">
+      {% csrf_token %}
+      {% include "composants/erreurs_formulaire.html" %}
+
+      {% for champ in form %}
+        {% include "composants/champ.html" with champ=champ %}
+      {% endfor %}
+
+      <button class="btn btn--ambre btn--large" type="submit" id="bouton-nouvelle"{% if not parties_restantes %} disabled{% endif %}>Écrire l'enquête</button>
+      <p class="dossier__mention" id="attente-nouvelle" role="status"></p>
+    </form>
+
+    <p class="dossier__bas"><a href="{% url 'jeu:liste' %}">Retour à mes parties</a></p>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Après l'envoi : bouton désactivé et message d'attente (la génération est longue).
+  document.getElementById("form-nouvelle").addEventListener("submit", function () {
+    var bouton = document.getElementById("bouton-nouvelle");
+    bouton.disabled = true;
+    bouton.textContent = "L'IA écrit votre enquête…";
+    document.getElementById("attente-nouvelle").textContent =
+      "Cela peut prendre jusqu'à une minute. Ne rechargez pas la page.";
+  });
+</script>
+{% endblock %}

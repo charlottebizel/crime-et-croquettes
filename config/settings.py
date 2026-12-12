@@ -162,6 +162,13 @@ IA_FOURNISSEUR = os.environ.get("IA_FOURNISSEUR", "faux")
 IA_MODELE_GENERATION = os.environ.get("IA_MODELE_GENERATION", "")
 IA_MODELE_INTERROGATOIRE = os.environ.get("IA_MODELE_INTERROGATOIRE", "")
 IA_DELAI_SECONDES = int(os.environ.get("IA_DELAI_SECONDES", "20"))
+# Plafond de jetons de chaque réponse (max_tokens). Une réplique de suspect
+# tient en ~300 jetons ; la marge couvre le raisonnement interne du modèle.
+IA_MAX_JETONS_SORTIE = int(os.environ.get("IA_MAX_JETONS_SORTIE", "1500"))
+# La génération d'une enquête (5 suspects, 5 objets, 5 lieux, 6 cartes) est
+# bien plus longue qu'une réplique : plafond et délai à part.
+IA_MAX_JETONS_GENERATION = int(os.environ.get("IA_MAX_JETONS_GENERATION", "6000"))
+IA_DELAI_GENERATION_SECONDES = int(os.environ.get("IA_DELAI_GENERATION_SECONDES", "80"))
 
 # --- Coûts affichés en euros ----------------------------------------------
 # OpenRouter facture en dollars : le journal AppelIA garde le coût exact en

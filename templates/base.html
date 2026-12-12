@@ -133,13 +133,13 @@
   {% comment %}
     Pied de page présent partout : transparence IA (AI Act art. 50,
     exigence O7) et accès à la page légale depuis toute l'application.
-    Lien en dur vers /legal/ : à remplacer par la balise url de Django
-    quand la page légale existera côté backend.
+    Le lien vise la vue pages:legal (templates/pages/legal.html).
   {% endcomment %}
   <footer class="pied">
     <div class="conteneur pied__interieur">
       <p>Les suspects de Crimes et Croquette sont interprétés par une intelligence artificielle. Leurs réponses sont générées automatiquement et peuvent être fausses : c'est le jeu.</p>
-      <p><a href="/legal/">Mentions légales, confidentialité et transparence IA</a></p>
+      <p><a href="{% url 'pages:legal' %}">Mentions légales, confidentialité et transparence IA</a></p>
+      {% if user.is_authenticated %}<p><a href="{% url 'comptes:supprimer' %}">Supprimer mon compte</a></p>{% endif %}
     </div>
   </footer>
 

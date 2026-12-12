@@ -8,6 +8,16 @@ def accueil(request):
     return render(request, "pages/accueil.html")
 
 
+def legal(request):
+    """Mentions légales, confidentialité, transparence IA et cookies (exigence O7).
+
+    Page publique, sans connexion : elle est liée depuis le pied de page de toutes
+    les pages. Chaque promesse qu'elle fait est reliée à sa preuve dans
+    docs/fiche-legale.md.
+    """
+    return render(request, "pages/legal.html")
+
+
 def tarifs(request):
     """Page publique des paliers (O6), lus en base : l'admin peut changer prix et quotas.
 

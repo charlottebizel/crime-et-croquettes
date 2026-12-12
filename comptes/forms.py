@@ -68,3 +68,24 @@ class ConnexionForm(AuthenticationForm):
         self.fields["username"].label = "Nom d'agent"
         self.fields["password"].label = "Mot de passe"
         _styliser(self, {"username": "username", "password": "current-password"})
+
+
+class SuppressionCompteForm(forms.Form):
+    """Confirmation de la suppression du compte (exigence O7, RGPD art. 17).
+
+    On redemande le mot de passe : un ordinateur resté connecté ne doit pas
+    permettre à quelqu'un d'autre d'effacer le compte d'un simple clic.
+    """
+
+    mot_de_passe = forms.CharField(label="Mot de passe", strip=False, widget=forms.PasswordInput)
+
+    def __init__(self, utilisateur, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.utilisateur = utilisateur
+        _styliser(self, {"mot_de_passe": "current-password"})
+
+    def clean_mot_de_passe(self) -> str:
+        mot_de_passe = self.cleaned_data["mot_de_passe"]
+        if not self.utilisateur.check_password(mot_de_passe):
+            raise forms.ValidationError("Mot de passe incorrect : le compte n'a pas été supprimé.")
+        return mot_de_passe
