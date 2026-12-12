@@ -34,13 +34,13 @@ Rédigée d'après le chapitre « Le droit de votre produit » du cours (droit b
 
 | La promesse | Le fichier et la ligne, ou l'issue |
 | --- | --- |
-| Ni votre nom ni votre e-mail ne sont envoyés au modèle | `ia/prompts.py:110-132`, fonction `messages_interrogatoire` (fiche, historique et question uniquement) ; pour une enquête, `messages_generation` (thème et difficulté uniquement, PR #30) |
-| Le modèle ne connaît que la fiche du suspect qu'il joue, jamais la solution complète | `ia/prompts.py:59-71` |
-| Les 10 derniers échanges seulement | `ia/prompts.py:22` |
-| Fournisseur sans rétention, sans entraînement sur les données | `ia/fournisseurs/openrouter.py:53-54`, options `"zdr": True` et `"data_collection": "deny"` de `extra_body.provider` |
+| Ni votre nom ni votre e-mail ne sont envoyés au modèle | `ia/prompts.py:111-132`, fonction `messages_interrogatoire` (fiche, historique et question uniquement) ; pour une enquête, `messages_generation` (thème et difficulté uniquement, PR #30) |
+| Le modèle ne connaît que la fiche du suspect qu'il joue, jamais la solution complète | `ia/prompts.py:60-72` |
+| Les 10 derniers échanges seulement | `ia/prompts.py:23` |
+| Fournisseur sans rétention, sans entraînement sur les données | `ia/fournisseurs/openrouter.py:83-84`, options `"zdr": True` et `"data_collection": "deny"` de `extra_body.provider` |
 | Mot de passe chiffré (haché), illisible pour nous | Mécanisme par défaut de Django (`django.contrib.auth`) ; `config/settings.py:120` (règles de mot de passe) |
 | Le journal ne garde plus de lien vers vous si vous supprimez votre compte | `ia/models.py:30-36` (`on_delete=SET_NULL`) ; vérifié en base par `comptes/test_suppression.py` |
-| « Supprimer mon compte », avec confirmation par mot de passe | `comptes/views.py:78-99` ; lien dans `templates/base.html:140` ; test `comptes/test_suppression.py` |
+| « Supprimer mon compte », avec confirmation par mot de passe | `comptes/views.py:78-99` ; lien dans `templates/base.html:142` ; test `comptes/test_suppression.py` |
 | Vos parties, notes, fiches et accusations sont effacées ; vos questions dans la partie d'un autre restent sans votre nom | `jeu/models.py:12-18` (choix `on_delete`) ; `comptes/test_suppression.py` |
 | « Vous parlez à une IA » avant le premier message | `static/js/jeu/composants/Interrogatoire.js:150` |
 | « Généré par IA » sur chaque réponse | `static/js/jeu/composants/Interrogatoire.js:122` |
