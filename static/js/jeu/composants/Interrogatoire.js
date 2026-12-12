@@ -146,6 +146,8 @@ export default {
 
       <form class="question" @submit.prevent="envoyer">
         <label for="question" class="etiquette">Question à {{ suspect.nom }}</label>
+        <!-- AI Act art. 50 : prévenir AVANT le premier message que l'on parle à une IA (O7) -->
+        <p class="question__aide mention-ia">Vous parlez à une IA : {{ suspect.nom }} est joué par un modèle de langage.</p>
         <div class="question__ligne">
           <input id="question" v-model="question" type="text" class="champ" maxlength="300"
                  placeholder="Pourquoi avez-vous des poils sur le comptoir ?"

@@ -201,7 +201,7 @@ Rôle administrateur = `user.is_staff`.
 |---|---|---|---|
 | GET | `/parties/demo/` | `jeu:partie_demo` | Coquille `jeu/partie.html`, API `/api/parties/demo/`, mode démo. **Publique.** |
 | GET | `/parties/` | `jeu:liste` | `jeu/liste.html` : les parties du joueur, lien « Reprendre l'enquête » ✅ |
-| GET/POST | `/parties/nouvelle/` | `jeu:nouvelle` | `jeu/nouvelle.html` ; POST → redirection vers la partie |
+| GET/POST | `/parties/nouvelle/` | `jeu:nouvelle` | `jeu/nouvelle.html` (contexte : `form`, `parties_restantes`, `parties_max`) ; POST → `jeu.services.creer_partie` puis redirection vers la partie ✅ |
 | POST | `/parties/rejoindre/` | `jeu:rejoindre` | champ `code` → redirection |
 | GET | `/parties/<int:pk>/` | `jeu:partie` | Coquille `jeu/partie.html` avec `url_api` = `/api/parties/<pk>/`, `mode_demo` = False (paramètre optionnel `?suspect=<id>`, lu par Vue). Crée la fiche du joueur si elle manque (`jeu.services.assurer_fiche`) ✅ |
 
@@ -346,6 +346,7 @@ Calculé par `gestion/statistiques.py` à partir du journal `ia.AppelIA`. Montan
 ### 7.1 Génération d'une enquête
 
 - Modèle : `IA_MODELE_GENERATION` (un modèle de taille moyenne, compatible sorties structurées).
+- Réponse longue : plafond `IA_MAX_JETONS_GENERATION` (6000) et délai `IA_DELAI_GENERATION_SECONDES` (80) propres à la génération ; `gunicorn.conf.py` porte le délai de gunicorn à 200 s.
 - Entrée fournie par le code : thème, difficulté, **indices tirés au hasard** du coupable, de l'objet et du lieu.
 - `response_format` : `json_schema` strict (ci-dessous).
 
@@ -402,7 +403,7 @@ Génération :
 - comptes exacts (5 / 5 / 5 / 6), longueurs max, couleurs `#RRGGBB`, accessoire dans la liste ;
 - noms uniques dans chaque liste ;
 - le coupable a `alibi_est_vrai = false` ;
-- au moins **2 cartes** pointent vers un élément de la solution, et au moins une vers chacun des trois éléments (coupable, objet, lieu) **[À valider ensemble : règle stricte ou souple]** ;
+- au moins une carte pointe vers **chacun** des trois éléments de la solution (coupable, objet, lieu), donc au moins 3 cartes sur la solution (règle stricte retenue : l'enquête doit pouvoir se résoudre) ;
 - tous les `index` de cartes existent.
 
 Interrogatoire :
@@ -419,6 +420,7 @@ client = OpenAI(base_url="https://openrouter.ai/api/v1", api_key=settings.OPENRO
 reponse = client.chat.completions.create(
     model=modele,
     messages=messages,
+    max_tokens=settings.IA_MAX_JETONS_SORTIE,   # borne le coût maximal annoncé (évite un 402 sur petit crédit)
     response_format={"type": "json_schema", "json_schema": {"name": nom, "strict": True, "schema": schema}},
     extra_body={
         "provider": {"zdr": True, "data_collection": "deny", "require_parameters": True},

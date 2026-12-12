@@ -62,3 +62,40 @@ class AppelIA(models.Model):
     def __str__(self) -> str:
         etat = "ok" if self.succes else f"échec ({self.erreur_type})"
         return f"{self.get_type_display()} — {self.modele} — {etat}"
+
+
+class ModeErreurIA(models.Model):
+    """Réglage administrateur pour provoquer les erreurs IA (exigence O5).
+
+    Une seule ligne en base (pk = 1). Quand `mode` n'est pas « normal »,
+    ia/services.py simule l'erreur choisie SANS appeler le modèle : on peut
+    montrer les quatre cas en démo sans dépenser de crédit. L'appel simulé
+    est quand même journalisé dans AppelIA.
+    """
+
+    class Mode(models.TextChoices):
+        NORMAL = "normal", "Normal (vrais appels)"
+        DELAI = "delai", "Simuler : délai dépassé"
+        PANNE = "panne", "Simuler : fournisseur en panne"
+        CREDIT = "credit", "Simuler : crédit épuisé"
+        INVALIDE = "invalide", "Simuler : réponse invalide"
+
+    mode = models.CharField(max_length=8, choices=Mode.choices, default=Mode.NORMAL)
+    modifie_le = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "mode d'erreur IA"
+        verbose_name_plural = "mode d'erreur IA"
+
+    def __str__(self) -> str:
+        return self.get_mode_display()
+
+    def save(self, *args, **kwargs):
+        self.pk = 1  # toujours la même ligne : c'est un réglage unique
+        super().save(*args, **kwargs)
+
+    @classmethod
+    def actuel(cls) -> str:
+        """Mode en vigueur ; « normal » tant que personne ne l'a réglé."""
+        reglage = cls.objects.filter(pk=1).first()
+        return reglage.mode if reglage else cls.Mode.NORMAL
