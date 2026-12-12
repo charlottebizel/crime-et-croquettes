@@ -6,4 +6,5 @@ app_name = "pages"
 
 urlpatterns = [
     path("", views.accueil, name="accueil"),
+    path("tarifs/", views.tarifs, name="tarifs"),
 ]
