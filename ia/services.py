@@ -6,6 +6,9 @@ directement : tout passe par `appeler()`, qui
   1. demande la réponse au fournisseur choisi (faux ou OpenRouter) ;
   2. lit le JSON renvoyé et le fait valider ;
   3. enregistre l'appel dans AppelIA, qu'il réussisse ou non (O4).
+
+Si un admin a choisi une erreur dans ModeErreurIA (O5), `appeler()` la
+simule sans contacter le modèle : même journal, même message au joueur.
 """
 
 import json
@@ -14,9 +17,9 @@ from collections.abc import Callable
 
 from django.conf import settings
 
-from .erreurs import ErreurIA, ReponseInvalide
+from .erreurs import ERREUR_PAR_TYPE, ErreurIA, ReponseInvalide
 from .fournisseurs import obtenir_fournisseur
-from .models import AppelIA
+from .models import AppelIA, ModeErreurIA
 from .prompts import messages_interrogatoire
 from .schemas import SCHEMA_INTERROGATOIRE
 from .validation import valider_interrogatoire
@@ -40,10 +43,14 @@ def appeler(
     ou lève ReponseInvalide. En cas d'échec, l'AppelIA est enregistré avec
     succes=False, puis l'ErreurIA est relancée pour que la vue l'affiche.
     """
-    fournisseur = fournisseur or obtenir_fournisseur()
     journal = AppelIA(type=type_appel, modele=modele, utilisateur=utilisateur, partie=partie)
     debut = time.monotonic()
     try:
+        mode = ModeErreurIA.actuel()
+        if mode != ModeErreurIA.Mode.NORMAL:
+            # Démo O5 : erreur simulée, aucun appel au modèle, coût nul.
+            raise ERREUR_PAR_TYPE[mode](f"Erreur simulée par l'admin (ModeErreurIA = {mode})")
+        fournisseur = fournisseur or obtenir_fournisseur()
         reponse = fournisseur.completer(modele, messages, nom_schema, schema)
         journal.modele = reponse.modele
         journal.jetons_entree = reponse.jetons_entree

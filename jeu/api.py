@@ -162,7 +162,8 @@ def poser_question(request, pk: int, suspect_id: int):
         statut = STATUT_ERREUR_JEU.get(refus.type_erreur, 400)
         return reponse_erreur(refus.type_erreur, str(refus), statut)
     except ErreurIA as panne:
-        # Erreur pas encore classée (S4, tâche « 4 erreurs IA ») → « panne ».
+        # Les erreurs sont classées par ia/ (délai, panne, crédit, invalide) ;
+        # par sécurité, un type inconnu est présenté comme une panne.
         type_erreur = panne.type_erreur if panne.type_erreur in ERREURS_IA else "panne"
         statut, message = ERREURS_IA[type_erreur]
         return reponse_erreur(type_erreur, message, statut)
