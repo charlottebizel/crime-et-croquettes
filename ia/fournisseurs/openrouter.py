@@ -13,7 +13,8 @@ Options envoyées à chaque appel :
   - usage.include : OpenRouter renvoie le coût réel dans `usage.cost` ;
   - max_tokens : plafond de la réponse. Sans lui, OpenRouter réserve le coût
     d'une réponse de longueur maximale et refuse l'appel (402) dès que le
-    crédit restant est bas.
+    crédit restant est bas. La génération d'enquête passe son propre plafond
+    (`max_jetons`) et son propre délai (`delai`), plus longs.
 
 Les erreurs du SDK sont classées en délai / panne / crédit (spec §7.5) par
 `classer_erreur` ; le détail technique part dans le journal, pas au joueur.
@@ -58,12 +59,21 @@ class FournisseurOpenRouter:
             max_retries=0,  # pas de nouvel essai caché : chaque appel est journalisé
         )
 
-    def completer(self, modele: str, messages: list[dict], nom_schema: str, schema: dict):
+    def completer(
+        self,
+        modele: str,
+        messages: list[dict],
+        nom_schema: str,
+        schema: dict,
+        max_jetons: int | None = None,
+        delai: int | None = None,
+    ):
         try:
             reponse = self.client.chat.completions.create(
                 model=modele,
                 messages=messages,
-                max_tokens=settings.IA_MAX_JETONS_SORTIE,
+                max_tokens=max_jetons or settings.IA_MAX_JETONS_SORTIE,
+                timeout=delai or settings.IA_DELAI_SECONDES,
                 response_format={
                     "type": "json_schema",
                     "json_schema": {"name": nom_schema, "strict": True, "schema": schema},
