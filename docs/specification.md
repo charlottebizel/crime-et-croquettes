@@ -419,6 +419,7 @@ client = OpenAI(base_url="https://openrouter.ai/api/v1", api_key=settings.OPENRO
 reponse = client.chat.completions.create(
     model=modele,
     messages=messages,
+    max_tokens=settings.IA_MAX_JETONS_SORTIE,   # borne le coût maximal annoncé (évite un 402 sur petit crédit)
     response_format={"type": "json_schema", "json_schema": {"name": nom, "strict": True, "schema": schema}},
     extra_body={
         "provider": {"zdr": True, "data_collection": "deny", "require_parameters": True},
