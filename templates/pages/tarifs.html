@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% comment %}
+  =====================================================================
+  templates/pages/tarifs.html — Les paliers Free / Pro (exigence O6)
+  =====================================================================
+  Vue : pages.views.tarifs   ·   URL : pages:tarifs (/tarifs/)
+  Contexte : paliers (Palier, du moins cher au plus cher)
+
+  Version minimale (backend) : une « chemise » par palier. Les prix et
+  quotas viennent de la base : un admin les change sans toucher au code.
+  Le calcul du prix (coûts IA réels) : python manage.py calcul_pricing.
+  Pas de paiement en ligne : l'admin change le palier d'un joueur.
+{% endcomment %}
+
+{% block titre %}Tarifs · Crimes et Croquette{% endblock %}
+{% block description %}Les formules de Crimes et Croquette : Free pour découvrir, Pro pour enquêter sans compter.{% endblock %}
+
+{% block contenu %}
+<section class="tarifs">
+  <h1 class="titre-section">Tarifs</h1>
+  <p class="machine">Chaque enquête est écrite par une IA, et chaque question à un suspect lui est envoyée : c'est ce qui coûte. Les formules fixent combien vous pouvez en faire.</p>
+
+  <ul class="tarifs__liste">
+    {% for palier in paliers %}
+      <li class="dossier tarifs__palier">
+        <span class="dossier__onglet">Formule</span>
+        <h2 class="dossier__titre">{{ palier.nom }}</h2>
+        <p class="tarifs__prix">
+          {% if palier.prix_mensuel_eur %}{{ palier.prix_mensuel_eur }} € <span>par mois</span>{% else %}Gratuit{% endif %}
+        </p>
+        <ul class="tarifs__quotas">
+          <li><strong>{{ palier.parties_par_mois }}</strong> enquête{{ palier.parties_par_mois|pluralize }} par mois</li>
+          <li><strong>{{ palier.questions_par_partie }}</strong> questions par enquête</li>
+          <li><strong>{{ palier.cartes_par_partie }}</strong> pièces à conviction par enquête</li>
+        </ul>
+        {% if not palier.prix_mensuel_eur %}
+          {% if user.is_authenticated %}
+            <a class="btn btn--ambre" href="{% url 'jeu:liste' %}">Mes parties</a>
+          {% else %}
+            <a class="btn btn--ambre" href="{% url 'comptes:inscription' %}">Commencer gratuitement</a>
+          {% endif %}
+        {% else %}
+          <p class="dossier__mention">Paiement en ligne pas encore ouvert : pour passer en {{ palier.nom }}, écrivez-nous (adresse dans les mentions légales).</p>
+        {% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}
+
+{% block head_extra %}
+<style>
+  .tarifs {
+    max-width: 920px;
+  }
+  .tarifs__liste {
+    list-style: none;
+    margin: 40px 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 40px 24px;
+  }
+  .tarifs__palier {
+    max-width: none;
+  }
+  .tarifs__prix {
+    margin: 0 0 12px;
+    font-size: 28px;
+    font-weight: 700;
+  }
+  .tarifs__prix span {
+    font-size: 15px;
+    font-weight: 400;
+  }
+  .tarifs__quotas {
+    margin: 0 0 18px;
+    padding-left: 18px;
+    line-height: 1.7;
+  }
+</style>
+{% endblock %}

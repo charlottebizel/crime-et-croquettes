@@ -187,7 +187,7 @@ Rôle administrateur = `user.is_staff`.
 | Méthode | URL | name | Template | Remarque |
 |---|---|---|---|---|
 | GET | `/` | `pages:accueil` | `pages/accueil.html` | Landing page |
-| GET | `/tarifs/` | `pages:tarifs` | `pages/tarifs.html` | Paliers depuis la base |
+| GET | `/tarifs/` | `pages:tarifs` | `pages/tarifs.html` | Paliers depuis la base (contexte : `paliers`) ✅ |
 | GET | `/legal/` | `pages:legal` | `pages/legal.html` | Mentions, confidentialité, transparence IA |
 | GET/POST | `/comptes/inscription/` | `comptes:inscription` | `comptes/inscription.html` | |
 | GET/POST | `/comptes/connexion/` | `comptes:connexion` | `comptes/connexion.html` | `LoginView` |
@@ -476,6 +476,8 @@ Commande `python manage.py charger_demo` (idempotente, `jeu/management/commands/
 ---
 
 ## 10. Pricing (O6) — à remplir avec les vrais chiffres
+
+Calcul automatisé : `python manage.py calcul_pricing` (`gestion/pricing.py`) lit tout le journal `AppelIA` (appels réussis, hors faux fournisseur), applique un facteur d'échecs (coût total / coût des appels réussis) et affiche le tableau par palier en euros, prêt pour le rapport.
 
 À partir de `/gestion/couts/` :
 - coût moyen d'une génération d'enquête = G
