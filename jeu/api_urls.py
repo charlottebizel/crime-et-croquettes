@@ -5,6 +5,8 @@ Règle de forme, utilisée par le frontend Vue (spec §5.4) :
     <adresse de la partie>                 → état de la partie
     <adresse de la partie>suspects/<id>/   → un suspect et sa conversation
     <adresse de la partie>suspects/<id>/question/   → POST : poser une question
+    <adresse de la partie>carnet/<id>/avis/         → POST : avis et note sur une entrée
+    <adresse de la partie>fiche/<id>/               → POST : faire tourner une case
 La démo et les vraies parties suivent la même forme : seul le début change
 (/api/parties/demo/ ou /api/parties/<pk>/). La démo est en lecture seule :
 ses actions répondent 405.
@@ -28,6 +30,8 @@ urlpatterns = [
         api.demo_lecture_seule,
         name="question_demo",
     ),
+    path("demo/carnet/<int:entree_id>/avis/", api.demo_lecture_seule, name="avis_demo"),
+    path("demo/fiche/<int:case_id>/", api.demo_lecture_seule, name="fiche_demo"),
     path("<int:pk>/", api.partie, name="partie"),
     path("<int:pk>/suspects/<int:suspect_id>/", api.interrogatoire, name="interrogatoire"),
     path(
@@ -35,4 +39,6 @@ urlpatterns = [
         api.poser_question,
         name="question",
     ),
+    path("<int:pk>/carnet/<int:entree_id>/avis/", api.donner_avis, name="avis"),
+    path("<int:pk>/fiche/<int:case_id>/", api.tourner_case, name="fiche"),
 ]
