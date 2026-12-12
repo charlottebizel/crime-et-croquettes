@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% comment %}
+  =====================================================================
+  templates/pages/legal.html — Mentions légales, confidentialité,
+  transparence IA et cookies (exigence O7)
+  =====================================================================
+  Vue : pages.views.legal   ·   URL : pages:legal (/legal/)
+  Contexte : aucun.
+
+  Chaque promesse de cette page a sa preuve (fichier et ligne, ou issue)
+  dans docs/fiche-legale.md : si on change le code, on met les deux à jour.
+  Mise en forme : la « chemise » .dossier des pages formulaire, élargie.
+{% endcomment %}
+
+{% block titre %}Mentions légales et confidentialité · Crimes et Croquette{% endblock %}
+{% block description %}Qui édite Crimes et Croquette, quelles données sont traitées, comment l'IA est utilisée et quels cookies sont déposés.{% endblock %}
+
+{% block contenu %}
+<section class="page-formulaire">
+  <article class="dossier dossier--large legal">
+    <span class="dossier__onglet">Dossier légal</span>
+
+    <h1 class="dossier__titre">Mentions légales et confidentialité</h1>
+    <p class="dossier__intro machine">Dernière mise à jour : 12 décembre 2026.</p>
+
+    <h2 id="mentions">Qui édite le site ?</h2>
+    <p>Crimes et Croquette est un projet scolaire, gratuit et sans but commercial, réalisé par <strong>Loïc</strong> et <strong>Charlotte</strong>.</p>
+    <p>Contact : <a href="mailto:charlotte.bizel@ifosup.wavre.be">charlotte.bizel@ifosup.wavre.be</a> (pour Loïc et Charlotte).</p>
+    <p>Les enquêtes, les chats suspects, les lieux et les objets sont <strong>fictifs</strong>. Toute ressemblance avec un vrai chat serait une coïncidence.</p>
+    <p>Hébergement : l'application tourne chez Render (render.com) et la base de données chez Neon (neon.tech).</p>
+
+    <h2 id="confidentialite">Vos données</h2>
+    <p>Nous ne traitons que ce qui est nécessaire pour jouer :</p>
+    <ul>
+      <li><strong>Votre compte</strong> : nom d'agent, adresse e-mail et mot de passe (chiffré, nous ne pouvons pas le lire), ainsi que vos parties, notes et fiches. But : vous permettre de jouer et de retrouver vos enquêtes. Base : l'exécution du service que vous demandez en créant un compte (contrat). Durée : tant que votre compte existe.</li>
+      <li><strong>Vos questions aux suspects</strong> : le texte de la question, avec la fiche du suspect et les dix derniers échanges avec lui. Ni votre nom ni votre e-mail ne sont envoyés. But : faire répondre le suspect. Base : contrat. Destinataires : OpenRouter (États-Unis, transfert encadré par les clauses contractuelles types), puis le fournisseur du modèle, choisi parmi ceux qui ne conservent pas les données et ne s'en servent pas pour l'entraînement. Les questions et réponses restent enregistrées dans votre partie tant qu'elle existe.</li>
+      <li><strong>Le journal des appels à l'IA</strong> : date, modèle, nombre de jetons, coût, durée, réussite ou type d'erreur, et le compte à l'origine de l'appel. But : maîtriser le budget de l'IA et repérer les pannes. Base : notre intérêt légitime. Durée : jusqu'à la fin du projet (janvier 2027). Si vous supprimez votre compte, le journal ne garde plus aucun lien vers vous.</li>
+    </ul>
+    <p>N'écrivez jamais de données personnelles ou sensibles (santé, opinions, origines…) dans vos questions : elles partent vers un service d'IA.</p>
+
+    <h3>Vos droits</h3>
+    <p>Vous pouvez demander l'accès à vos données, leur correction, leur effacement ou leur copie dans un format lisible (portabilité). Écrivez-nous à l'adresse ci-dessus : nous répondons dans le mois.</p>
+    <p>Vous pourrez bientôt supprimer vous-même votre compte et toutes vos données avec un bouton « Supprimer mon compte » (en cours d'ajout). En attendant, une simple demande par e-mail suffit.</p>
+    <p>Si vous estimez que nous ne respectons pas vos droits, vous pouvez porter plainte auprès de l'Autorité de protection des données (<a href="https://www.autoriteprotectiondonnees.be">autoriteprotectiondonnees.be</a>).</p>
+
+    <h2 id="ia">Transparence sur l'intelligence artificielle</h2>
+    <p>Les suspects sont joués par un modèle de langage. Vous êtes prévenu juste au-dessus du champ de question, avant votre premier message (« Vous parlez à une IA »). Chaque réponse d'un suspect porte la mention « Généré par IA ».</p>
+    <p>Les réponses sont générées automatiquement, sans relecture humaine : elles peuvent être fausses ou incohérentes. Les suspects mentent parfois, c'est le jeu. Le modèle ne connaît que la fiche du suspect qu'il joue, jamais la solution complète de l'enquête.</p>
+
+    <h2 id="cookies">Cookies</h2>
+    <p>Le site ne dépose que des cookies strictement nécessaires à son fonctionnement. Il n'y a donc pas de bannière à accepter :</p>
+    <ul>
+      <li><code>sessionid</code> : vous garder connecté pendant votre visite ;</li>
+      <li><code>csrftoken</code> : protéger les formulaires contre les envois frauduleux ;</li>
+      <li><code>messages</code> : afficher une seule fois un message de confirmation (par exemple « Vous êtes connecté »), effacé dès qu'il est lu.</li>
+    </ul>
+    <p>L'écran de partie retient aussi l'onglet ouvert (carnet ou fiche) dans le stockage local de votre navigateur (<code>cc-onglet-partie</code>). Cette information ne quitte pas votre appareil.</p>
+    <p>Aucun cookie publicitaire ni outil de mesure d'audience n'est utilisé. Les polices d'écriture sont aujourd'hui chargées depuis Google Fonts, ce qui transmet votre adresse IP à Google. Nous allons les héberger nous-mêmes.</p>
+
+    <h2 id="vente">Vente</h2>
+    <p>Rien n'est vendu sur ce site : le jeu est gratuit.</p>
+  </article>
+</section>
+{% endblock %}

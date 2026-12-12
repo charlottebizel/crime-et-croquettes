@@ -31,8 +31,7 @@
         {% include "composants/champ.html" with champ=champ %}
       {% endfor %}
 
-      {# Lien en dur vers /legal/ : à remplacer par la balise url quand la page légale existera. #}
-      <p class="dossier__mention">Vos questions aux suspects sont envoyées à un service d'IA. N'y écrivez jamais de données personnelles ou sensibles. Détails dans la <a href="/legal/">politique de confidentialité</a>.</p>
+      <p class="dossier__mention">Vos questions aux suspects sont envoyées à un service d'IA. N'y écrivez jamais de données personnelles ou sensibles. Détails dans la <a href="{% url 'pages:legal' %}">politique de confidentialité</a>.</p>
 
       <button class="btn btn--ambre btn--large" type="submit">Signer mon engagement</button>
     </form>
