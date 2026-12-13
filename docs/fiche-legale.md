@@ -28,7 +28,7 @@ Rédigée d'après le chapitre « Le droit de votre produit » du cours (droit b
 - [x] Page légale `/legal/` liée depuis le pied de page de toutes les pages : branche `revue-03/page-legale`
 - [x] Phrase « Vous parlez à une IA » au-dessus du champ de question, avant le premier message : branche `revue-03/page-legale`
 - [x] Bouton « Supprimer mon compte », suppression vérifiée en base : https://github.com/charlottebizel/crime-et-croquettes/issues/25 (branche `revue-03/suppression-compte`)
-- [ ] Héberger les polices localement et retirer Google Fonts (l'adresse IP part chez Google sans nécessité) : https://github.com/charlottebizel/crime-et-croquettes/issues/26
+- [x] Héberger les polices localement et retirer Google Fonts (l'adresse IP part chez Google sans nécessité) : https://github.com/charlottebizel/crime-et-croquettes/issues/26
 
 ## Les promesses de notre page
 
@@ -40,12 +40,12 @@ Rédigée d'après le chapitre « Le droit de votre produit » du cours (droit b
 | Fournisseur sans rétention, sans entraînement sur les données | `ia/fournisseurs/openrouter.py:83-84`, options `"zdr": True` et `"data_collection": "deny"` de `extra_body.provider` |
 | Mot de passe chiffré (haché), illisible pour nous | Mécanisme par défaut de Django (`django.contrib.auth`) ; `config/settings.py:120` (règles de mot de passe) |
 | Le journal ne garde plus de lien vers vous si vous supprimez votre compte | `ia/models.py:30-36` (`on_delete=SET_NULL`) ; vérifié en base par `comptes/test_suppression.py` |
-| « Supprimer mon compte », avec confirmation par mot de passe | `comptes/views.py:78-99` ; lien dans `templates/base.html:142` ; test `comptes/test_suppression.py` |
+| « Supprimer mon compte », avec confirmation par mot de passe | `comptes/views.py:78-99` ; lien dans `templates/base.html:138` ; test `comptes/test_suppression.py` |
 | Vos parties, notes, fiches et accusations sont effacées ; vos questions dans la partie d'un autre restent sans votre nom | `jeu/models.py:12-18` (choix `on_delete`) ; `comptes/test_suppression.py` |
 | « Vous parlez à une IA » avant le premier message | `static/js/jeu/composants/Interrogatoire.js:150` |
 | « Généré par IA » sur chaque réponse | `static/js/jeu/composants/Interrogatoire.js:122` |
 | Seulement des cookies nécessaires | Relevé en production du 12/12/2026 (voir question 2) ; `config/settings.py:51-52` (cookies `Secure` en production) |
-| Polices hébergées par nous | Issue #26 |
+| Polices hébergées par nous | `static/fonts/` ; `static/css/theme.css:21-103` (`@font-face`) ; plus aucun lien vers Google dans `templates/base.html` (issue #26) |
 | Réponse aux demandes dans le mois | Engagement des éditeurs (boîte charlotte.bizel@ifosup.wavre.be lue par Charlotte) |
 
 ## Nos questions

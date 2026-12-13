@@ -32,20 +32,16 @@
   <meta name="description" content="{% block description %}Crimes et Croquette, le jeu d'enquête où des chats suspects sont interprétés par une IA. Interrogez-les, tirez les pièces à conviction et démasquez le coupable.{% endblock %}">
 
   {% comment %}
-    Polices (Google Fonts) :
+    Polices hébergées par le site, dans static/fonts/ (issue #26) :
       Bebas Neue    : titres façon tampon administratif
       Special Elite : textes « machine à écrire » (dépositions, dossiers)
       Caveat        : écriture manuscrite (notes de l'inspecteur)
       Inter         : texte courant, lisible
-    ⚠ RGPD : charger depuis Google transmet l'adresse IP du visiteur à
-    Google. À mentionner dans la page légale, ou à remplacer plus tard par
-    des polices hébergées dans static/fonts/.
+    Elles sont déclarées en @font-face au début de theme.css. Aucune
+    requête ne part vers Google : l'adresse IP du visiteur reste chez nous.
   {% endcomment %}
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Special+Elite&family=Caveat:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-  {# Feuille de style du thème (variables de couleurs + composants communs). #}
+  {# Feuille de style du thème (polices, variables de couleurs, composants communs). #}
   <link rel="stylesheet" href="{% static 'css/theme.css' %}">
   {# Bouton « œil » des mots de passe (LB-006), sans effet sur les autres pages. #}
   <script src="{% static 'js/oeil.js' %}" defer></script>
