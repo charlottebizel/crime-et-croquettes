@@ -2,6 +2,7 @@
    static/css/theme.css — Thème « nuit et polar » de Crimes et Croquette
    =====================================================================
    Organisation du fichier :
+     0. Polices (@font-face, fichiers dans static/fonts/)
      1. Variables (couleurs, polices, espacements) : à modifier ICI
         pour changer l'apparence de tout le site.
      2. Base (body, liens, focus, accessibilité)
@@ -15,6 +16,91 @@
    les variables (var(--ambre), var(--papier)…). Comme ça, le thème reste
    cohérent partout.
    ===================================================================== */
+
+
+/* ---------------------------------------------------------------------
+   0. Polices
+   ---------------------------------------------------------------------
+   Les polices sont hébergées par le site (static/fonts/) au lieu d'être
+   chargées depuis Google Fonts : sinon l'adresse IP de chaque visiteur
+   part chez Google sans nécessité (RGPD, issue #26).
+
+   Fichiers : sous-ensemble « latin » (accents français, œ, « », €
+   compris), format woff2, récupérés depuis Fontsource. Licences libres
+   (SIL OFL 1.1, Apache 2.0 pour Special Elite) dans static/fonts/licences/.
+
+   Les chemins sont relatifs à ce fichier (static/css/ → static/fonts/) :
+   ils marchent en local comme après collectstatic sur Render.
+
+   font-display: swap → le texte s'affiche tout de suite avec la police de
+   secours, puis bascule quand la police est chargée (pas de texte
+   invisible pendant le chargement).
+   --------------------------------------------------------------------- */
+@font-face {
+  font-family: "Bebas Neue";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/bebas-neue-400.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Special Elite";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/special-elite-400.woff2") format("woff2");
+}
+
+/* Caveat : seulement les graisses 600 et 700, comme avant avec Google. */
+@font-face {
+  font-family: "Caveat";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../fonts/caveat-600.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Caveat";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../fonts/caveat-700.woff2") format("woff2");
+}
+
+/* Inter : une graisse par fichier (400 normal, 500, 600, 700 gras). */
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/inter-400.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../fonts/inter-500.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../fonts/inter-600.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../fonts/inter-700.woff2") format("woff2");
+}
 
 
 /* ---------------------------------------------------------------------
@@ -49,7 +135,7 @@
   --encre-bleue: #24427A;   /* notes manuscrites de l'inspecteur */
   --vert-encre:  #1F5E50;   /* « fiable », preuves */
 
-  /* Polices (chargées dans base.html) */
+  /* Polices (déclarées en @font-face, section 0) */
   --police-titre:   "Bebas Neue", Impact, "Arial Narrow", sans-serif;
   --police-machine: "Special Elite", "Courier New", monospace;
   --police-main:    "Caveat", "Comic Sans MS", cursive;
