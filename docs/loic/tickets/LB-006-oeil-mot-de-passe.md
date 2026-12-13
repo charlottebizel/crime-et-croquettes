@@ -1,7 +1,7 @@
 ---
 id: LB-006
 titre: Icône « œil » pour afficher ou masquer le mot de passe
-statut: en review
+statut: terminé
 membre: Loïc
 branche: revue-02/oeil-mot-de-passe
 créé: 2026-11-25
@@ -24,3 +24,4 @@ Sur les pages d'inscription et de connexion, permettre au joueur de voir ce qu'i
 
 - 2026-11-25 : idée de Loïc en testant la connexion `admin`.
 - 2026-11-25 : écrit par l'agent. Fichiers : `templates/composants/champ.html` (bouton écrit caché), `static/js/oeil.js` (nouveau, chargé par `base.html`), `static/css/theme.css`, 4 tests dans `comptes/tests.py`. Avant l'envoi du formulaire, le champ repasse en mode mot de passe (pas mémorisé comme texte). L'œil propre à Edge est masqué pour n'en garder qu'un. Sur le papier du dossier, l'icône prend les encres du thème (contraste 7,3:1) : le gris et l'ambre du fond de nuit y étaient trop pâles (2,4:1 et 1,8:1). Vérifié au navigateur : clic, clavier (Tab + Espace), connexion avec le mot de passe affiché, sans JavaScript, téléphone.
+- 2026-12-13 : PR #21 fusionnée dans `main` le 2026-12-05 (par Loïc, sans review enregistrée sur GitHub). Ticket terminé.

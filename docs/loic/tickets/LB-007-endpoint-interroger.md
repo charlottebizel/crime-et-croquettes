@@ -1,7 +1,7 @@
 ---
 id: LB-007
 titre: Endpoint « Interroger un suspect » (POST question) pour les vraies parties
-statut: en cours
+statut: terminé
 membre: Loïc
 branche: revue-02/endpoint-interroger
 créé: 2026-12-01
@@ -28,3 +28,4 @@ Le service existe déjà (`jeu.services.interroger_suspect`, écrit par Charlott
 - 2026-12-01 : écrit par l'agent. Fichiers : `jeu/api.py`, `jeu/api_urls.py`, `jeu/lecture.py`, `jeu/services.py` (fichier de Charlotte : exceptions `ErreurJeu` / `SaisieInvalide` / `ActionInterdite` / `QuotaAtteint`, qui héritent de `ValueError` pour ne rien casser, et le quota), `jeu/test_api_question.py` (22 tests). 138 tests passés, Ruff OK.
 - Pas encore fait (tâches S4 de Charlotte) : classement fin des erreurs du fournisseur (`delai`, `credit`) et `ModeErreurIA`. En attendant, une erreur du fournisseur non classée est présentée comme `panne`.
 - Suite prévue : LB-009 « Tirer une carte », même forme (LB-008 = boucle d'amélioration, demandée entre-temps par le professeur).
+- 2026-12-13 : PR #22 fusionnée dans `main` le 2026-12-05 (par Loïc, sans review enregistrée sur GitHub). Ticket terminé.
