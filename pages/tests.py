@@ -26,6 +26,13 @@ def test_page_legale_publique(client):
     assert "Autorité de protection des données" in contenu
 
 
+def test_page_legale_annonce_l_hebergement_aux_etats_unis(client):
+    """Render (Oregon) et Neon (Ohio) sont aux États-Unis : la page le dit, avec l'encadrement."""
+    contenu = client.get(reverse("pages:legal")).content.decode()
+    assert "tous deux aux États-Unis (Oregon et Ohio)" in contenu
+    assert "clauses contractuelles types de la Commission européenne" in contenu
+
+
 def test_lien_legal_dans_le_pied_de_page(client):
     """Le pied de page de toutes les pages (base.html) mène à la page légale."""
     contenu = client.get(reverse("pages:accueil")).content.decode()

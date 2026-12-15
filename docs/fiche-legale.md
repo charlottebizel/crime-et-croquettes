@@ -19,9 +19,9 @@ Rédigée d'après le chapitre « Le droit de votre produit » du cours (droit b
 
 | Pourquoi | Quelles données | Sur quelle base | Combien de temps | Qui les reçoit |
 | --- | --- | --- | --- | --- |
-| Gérer le compte et les parties du joueur | Nom d'agent, e-mail, mot de passe haché, parties, questions et réponses, notes, fiche de déduction | Contrat (le service demandé en créant un compte) | Tant que le compte existe | Nous ; l'hébergeur Render (application) et Neon (base de données) |
+| Gérer le compte et les parties du joueur | Nom d'agent, e-mail, mot de passe haché, parties, questions et réponses, notes, fiche de déduction | Contrat (le service demandé en créant un compte) | Tant que le compte existe | Nous ; l'hébergeur Render (application, Oregon) et Neon (base de données, Ohio) : États-Unis, clauses contractuelles types |
 | Faire répondre un suspect et écrire une enquête (appels au modèle) | Le texte de la question, la fiche du suspect et les 10 derniers échanges avec lui ; pour une nouvelle enquête, le thème et la difficulté choisis. Ni nom ni e-mail. | Contrat | Pas de conservation chez le fournisseur du modèle (ZDR, `data_collection: deny`). Chez nous, dans la partie tant qu'elle existe. | OpenRouter (États-Unis, clauses contractuelles types), puis le fournisseur du modèle (sans rétention) |
-| Tenir le journal des appels IA (budget, pannes) | Date, modèle, jetons, coût, durée, succès ou type d'erreur, compte et partie à l'origine | Intérêt légitime (maîtriser le budget de 1 € et repérer les pannes) | Jusqu'à la fin du projet (janvier 2027), purge suivie dans l'issue #37. Le lien vers le compte est effacé si le compte est supprimé. | Nous (admin et tableau de bord des coûts) ; Render et Neon |
+| Tenir le journal des appels IA (budget, pannes) | Date, modèle, jetons, coût, durée, succès ou type d'erreur, compte et partie à l'origine | Intérêt légitime (maîtriser le budget de 1 € et repérer les pannes) | Jusqu'à la fin du projet (janvier 2027), purge suivie dans l'issue #37. Le lien vers le compte est effacé si le compte est supprimé. | Nous (admin et tableau de bord des coûts) ; Render et Neon (États-Unis, clauses contractuelles types) |
 
 ## Ce qu'on change dans l'application
 
@@ -50,11 +50,12 @@ Rédigée d'après le chapitre « Le droit de votre produit » du cours (droit b
 | Polices hébergées par nous | `static/fonts/` ; `static/css/theme.css:21-103` (`@font-face`) ; plus aucun lien vers Google dans `templates/base.html` (issue #26) |
 | Rien n'est vendu ; le prix Pro est indicatif | `templates/pages/legal.html:60-61` ; `templates/pages/tarifs.html:21` et `:44` |
 | Journal des appels gardé jusqu'à janvier 2027 | Pas encore de purge dans le code : https://github.com/charlottebizel/crime-et-croquettes/issues/37 |
+| Hébergement aux États-Unis, transfert encadré | `templates/pages/legal.html:30` ; https://render.com/dpa ; https://www.databricks.com/legal/dpa (Neon) ; test `pages/tests.py` |
 | Réponse aux demandes dans le mois | Engagement des éditeurs (boîte charlotte.bizel@ifosup.wavre.be lue par Charlotte) |
 
 ## Nos questions
 
-- **Régions de Render et de Neon** : nous n'avons pas encore vérifié si l'hébergement est dans l'UE (Frankfurt) ou aux États-Unis. En attendant, la page cite les deux hébergeurs sans pays. À vérifier dans les deux tableaux de bord : si c'est aux États-Unis, ajouter le transfert et son encadrement à la page.
+- **Régions de Render et de Neon** (réponse du 15/12/2026) : vérifiées dans les tableaux de bord, Render est en Oregon et Neon en AWS US East 2 (Ohio), donc aux États-Unis. Le transfert est encadré par les clauses contractuelles types 2021/914 : DPA de Render (https://render.com/dpa, qui se dit aussi certifié Data Privacy Framework sur https://render.com/security) ; DPA de Databricks, maison mère de Neon (https://www.databricks.com/legal/dpa, « forms an integral part » de leur contrat cadre). La page le dit (`templates/pages/legal.html:30`). Piste pour plus tard : déplacer l'application et la base à Frankfurt (UE), une opération lourde sur la base, pas avant la remise.
 - **Marquage lisible par machine** (AI Act art. 50) : nos réponses sont de courts textes affichés dans le jeu. Nous n'ajoutons pas de filigrane. Choix provisoire : l'étiquette visible « Généré par IA », et en base chaque réponse est reliée à l'appel IA qui l'a produite (`Message.appel_ia`).
 - **Purge du journal des appels IA** : il n'y a pas de suppression automatique. Choix provisoire : suppression manuelle après la remise finale (janvier 2027), suivie dans l'issue #37.
 - **Données personnelles tapées par un joueur dans une question**, malgré l'avertissement (à l'inscription et sous le champ) : elles partent chez OpenRouter, qui ne les conserve pas. Choix provisoire : l'avertissement, et aucun filtre automatique.
