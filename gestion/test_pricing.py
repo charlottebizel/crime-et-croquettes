@@ -101,6 +101,14 @@ def test_page_tarifs_publique_depuis_la_base(client, paliers):
     assert f'href="{reverse("comptes:inscription")}"' in contenu
 
 
+def test_page_tarifs_dit_que_rien_n_est_vendu(client, paliers):
+    # La page légale dit « Rien n'est vendu » : la page tarifs ne doit pas la contredire.
+    contenu = client.get(reverse("pages:tarifs")).content.decode()
+    assert "Prix indicatif" in contenu
+    assert "rien n'est vendu" in contenu
+    assert "c'est gratuit" in contenu
+
+
 def test_lien_tarifs_dans_l_entete(client):
     contenu = client.get(reverse("pages:accueil")).content.decode()
     assert f'href="{reverse("pages:tarifs")}"' in contenu
