@@ -18,7 +18,7 @@
 {% block contenu %}
 <section class="tarifs">
   <h1 class="titre-section">Tarifs</h1>
-  <p class="machine">Chaque enquête est écrite par une IA, et chaque question à un suspect lui est envoyée : c'est ce qui coûte. Les formules fixent combien vous pouvez en faire.</p>
+  <p class="machine">Chaque enquête est écrite par une IA, et chaque question à un suspect lui est envoyée : c'est ce qui coûte. Les formules fixent combien vous pouvez en faire. Le jeu reste gratuit : les prix ci-dessous sont indicatifs.</p>
 
   <ul class="tarifs__liste">
     {% for palier in paliers %}
@@ -40,7 +40,8 @@
             <a class="btn btn--ambre" href="{% url 'comptes:inscription' %}">Commencer gratuitement</a>
           {% endif %}
         {% else %}
-          <p class="dossier__mention">Paiement en ligne pas encore ouvert : pour passer en {{ palier.nom }}, écrivez-nous (adresse dans les mentions légales).</p>
+          {# Rien n'est vendu (page légale, rubrique « Vente ») : le prix affiché est indicatif #}
+          <p class="dossier__mention">Prix indicatif, calculé pour le projet : rien n'est vendu. Pour passer en {{ palier.nom }}, écrivez-nous (adresse dans les mentions légales) : c'est gratuit, un administrateur change votre formule.</p>
         {% endif %}
       </li>
     {% endfor %}
