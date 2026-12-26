@@ -1,23 +1,21 @@
-# État de Loïc, mis à jour le 2026-12-13
+# État de Loïc, mis à jour le 2026-12-26
 
 ## Où j'en suis
 
-Polices hébergées par le site (issue #26 de la fiche légale) : PR #35 fusionnée, déployée et vérifiée en production le 13/12. Les PR #18, #19, #21, #22 et #23 sont fusionnées depuis le 05/12, mais aucune n'a de review enregistrée sur GitHub. Sur une vraie partie, seule la question marche : il manque les endpoints POST carte, avis et fiche.
+Toutes les mécaniques de jeu sont dans `main` : tirer une carte, accuser, écran de résultat, rejoindre par code, retirer une partie. La landing page, le coût IA mesuré sur `/tarifs/` et un faux fournisseur crédible y sont aussi. Les PR #40 à #46 sont fusionnées (369 tests, CI verte). La relecture n'est plus obligatoire avant la fusion (règle changée le 26/12). D-002 est toujours « proposée ». Le rendu final est attendu entre le 3/01 (planning) et le 5/01 : la date est à confirmer.
 
 ## Tickets ouverts
 
-| Ticket | Sujet | Statut |
+| Ticket | Sujet | Reste |
 | --- | --- | --- |
-| LB-002 | Écran de partie en Vue 3 | fusionné (#18) ; reste : vérification navigateur, review |
-| LB-003 | Commande charger_demo | fusionné (#19) ; reste : lancement sur Render |
-| LB-004 | Mes parties, vraies parties | fusionné (#19) ; reste : endpoints POST carte, avis, fiche |
-| LB-005 | Tableau de bord des coûts | fusionné (#19) ; reste : capture avec de vrais coûts |
-| LB-008 | Boucle d'amélioration (`eval/`) | fusionné (#23) ; reste : règle validée, séries avec la clé OpenRouter |
+| LB-009 à LB-015 | Carte, tarifs, accusation, rejoindre, landing, faux fournisseur, retirer | essais navigateur de Loïc (LB-009, 010, 011, 012) |
+| LB-010 | Coût IA sur `/tarifs/` | vrais coûts en production |
+| LB-002 à LB-005, LB-008 | Écran Vue, démo, Mes parties, coûts, `eval/` | voir chaque ticket (vérifications, clé OpenRouter) |
 
 ## Prochaine action
 
-1. Captures « après » des polices pour le rapport, en navigation privée (onglet Réseau : filtre Police, puis filtre `google` vide).
-2. Avec Charlotte : régler la protection de `main` pour que chaque PR soit relue avant le merge (ses PR #24 et #27 à #31 sont aussi fusionnées par elle-même ; aucune PR ouverte le 13/12).
-3. LB-008 : faire valider la règle de `eval/regle.json`, jouer la boucle avec la clé OpenRouter (à montrer le 15/12).
-4. LB-009 : endpoint « Tirer une carte » (ticket à créer).
-5. Après la clé OpenRouter sur Render : `charger_demo` en production, capture du tableau de bord avec de vrais coûts.
+1. En local, sur `main` : `git pull`, `python manage.py migrate`, puis essayer dans le navigateur une partie complète (carte, accusation, rejoindre, retirer) et cocher les cases « Essai par Loïc ».
+2. Avec Charlotte : faire accepter D-002 (passer son statut à « acceptée » par PR), et écrire la nouvelle règle de relecture dans `AGENTS.md` (PR).
+3. Avec Charlotte : lancer de vraies parties en production avec OpenRouter, puis `python manage.py calcul_pricing`, et faire la capture de `/tarifs/` avec les coûts mesurés, pour le rapport.
+4. Confirmer la date de remise (3 ou 5 janvier), puis : rapport final (partie produit), carnet métacognitif, support de l'oral.
+5. Audit accessibilité et téléphone sur toutes les pages ; corriger le bouton « S'inscrire » qui déborde et le `favicon.ico` en 404.

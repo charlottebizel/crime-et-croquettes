@@ -5,6 +5,7 @@ statut: en cours
 membre: Loïc
 branche: revue-04/supprimer-partie
 créé: 2026-12-26
+mis-à-jour: 2026-12-26
 ---
 ## Objectif
 
@@ -22,7 +23,7 @@ Décision de Loïc (26/12) : **retirer de ma liste**, sans effacer. Une vraie su
 - [x] La partie d'un autre joueur répond 404. Un visiteur non connecté va vers la connexion. GET → 405.
 - [x] Tests : `jeu/test_retirer.py` (14 tests).
 - [x] Retaper le code d'une partie retirée la remet dans la liste ; un joueur qui a retiré la partie ne bloque plus la défaite (D-002).
-- [ ] PR relue par Charlotte.
+- Relecture de Charlotte : plus obligatoire avant la fusion (règle du groupe changée le 26/12).
 
 ## Notes
 
@@ -35,3 +36,4 @@ Décision de Loïc (26/12) : **retirer de ma liste**, sans effacer. Une vraie su
   - **rejoindre une partie retirée** : `rejoindre_partie` remet la partie dans la liste (`masquee_le = None`) et renvoie maintenant `(partie, etat)` avec `REJOINT`, `DEJA_INSCRIT` ou `REVENU`. Message : « L'enquête est revenue dans vos dossiers. »
   - **accusation (D-002)** : `tous_elimines(partie)` ne compte que les joueurs qui n'ont pas retiré la partie. Elle sert à l'accusation et au retrait : si ceux qui restent se sont tous trompés, la partie passe « perdue ».
   - 4 tests de plus dans `jeu/test_retirer.py` (14 au total).
+- 2026-12-26 (fin de session) : PR #46 fusionnée dans `main` par Qoquan, sans relecture (elle n'est plus obligatoire depuis le 26/12). Conflits avec #42 et #43 résolus avant la fusion. Reste : `python manage.py migrate` en local (migration `jeu.0002`) ; la migration Neon tourne au déploiement.

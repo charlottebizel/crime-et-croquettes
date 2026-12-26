@@ -5,6 +5,7 @@ statut: en cours
 membre: Loïc
 branche: revue-04/tarifs-cout-ia
 créé: 2026-12-26
+mis-à-jour: 2026-12-26
 ---
 ## Objectif
 
@@ -22,7 +23,7 @@ Exigence O6. Décision de Loïc (26/12) : le prix Pro reste à 4,99 €. Il couv
 - [x] Tests : 3 nouveaux dans `gestion/test_pricing.py`.
 - [ ] Vérifié dans le navigateur (local : « pas encore mesuré »).
 - [ ] Vérifié en production avec de vrais coûts, après les premières vraies parties (Charlotte).
-- [ ] PR relue par Charlotte.
+- Relecture de Charlotte : plus obligatoire avant la fusion (règle du groupe changée le 26/12).
 
 ## À mettre dans le rapport final
 
@@ -33,3 +34,4 @@ Exigence O6. Décision de Loïc (26/12) : le prix Pro reste à 4,99 €. Il couv
 ## Notes
 
 - 2026-12-26 : écrit par l'agent. Fichiers : `pages/views.py` (domaine de Charlotte : la vue appelle `calculer()` et `taux_du_jour()`), `templates/pages/tarifs.html`, `gestion/test_pricing.py` (domaine de Charlotte : fixture `sans_reseau` pour les tests de la page, 3 tests), `docs/specification.md` (§5.1 contexte, §10), `docs/fiche-legale.md` (numéros de ligne de `tarifs.html` recalés : 23 et 57). Le PDF de la fiche légale n'est pas régénéré.
+- 2026-12-26 (fin de session) : PR #41 fusionnée dans `main` par Qoquan, sans relecture (elle n'est plus obligatoire depuis le 26/12). Reste : l'essai dans le navigateur, les vrais coûts en production (après de vraies parties, avec Charlotte).
