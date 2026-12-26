@@ -36,7 +36,7 @@
   overflow: hidden;
 }
 .periode__bouton {
-  min-height: 40px;
+  min-height: 44px;              /* zone tactile (LB-016) */
   padding: 0 14px;
   border: none;
   border-right: 1px solid var(--bord-fort);
@@ -130,7 +130,7 @@
   cursor: pointer;
   color: var(--ambre);
   font-size: 14px;
-  padding: 6px 0;
+  padding: 12px 0;               /* 44 px de haut : zone tactile (LB-016) */
 }
 
 /* --- Graphique --- */

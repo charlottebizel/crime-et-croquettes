@@ -157,7 +157,8 @@ export default {
           <GraphiqueJours :jours="joursEnEuros" />
           <details class="carte-couts__table">
             <summary>Voir les chiffres jour par jour</summary>
-            <div class="table-defilante">
+            <!-- tabindex="0" : un tableau qui défile doit pouvoir défiler au clavier (LB-016). -->
+            <div class="table-defilante" tabindex="0" role="region" aria-label="Tableau des coûts jour par jour">
               <table>
                 <thead><tr><th scope="col">Jour</th><th scope="col">Appels</th><th scope="col">Échecs</th><th scope="col">Jetons envoyés</th><th scope="col">Jetons reçus</th><th scope="col">Coût</th></tr></thead>
                 <tbody>
@@ -175,7 +176,7 @@ export default {
         <section class="carte-couts" aria-labelledby="titre-par-joueur">
           <h2 id="titre-par-joueur" class="carte-couts__titre">Par joueur</h2>
           <p v-if="!donnees.par_utilisateur.length" class="carte-couts__vide">Aucun appel sur la période.</p>
-          <div v-else class="table-defilante">
+          <div v-else class="table-defilante" tabindex="0" role="region" aria-label="Tableau des coûts par joueur">
             <table>
               <thead><tr><th scope="col">Joueur</th><th scope="col">Palier</th><th scope="col">Appels</th><th scope="col">Coût</th><th scope="col">Parties ce mois</th></tr></thead>
               <tbody>
@@ -192,7 +193,7 @@ export default {
         <section class="carte-couts" aria-labelledby="titre-derniers">
           <h2 id="titre-derniers" class="carte-couts__titre">Derniers appels</h2>
           <p v-if="!donnees.derniers_appels.length" class="carte-couts__vide">Aucun appel enregistré pour l'instant.</p>
-          <div v-else class="table-defilante">
+          <div v-else class="table-defilante" tabindex="0" role="region" aria-label="Tableau des derniers appels">
             <table>
               <thead><tr><th scope="col">Date</th><th scope="col">Joueur</th><th scope="col">Type</th><th scope="col">Modèle</th><th scope="col">Jetons</th><th scope="col">Durée</th><th scope="col">Coût</th><th scope="col">Résultat</th></tr></thead>
               <tbody>

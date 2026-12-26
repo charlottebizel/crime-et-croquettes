@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Icône d'onglet (LB-016) : une tête de chat ambre sur fond nuit, aux couleurs du thème. -->
+  <rect width="64" height="64" rx="14" fill="#0F1420"/>
+  <path d="M12 52 V18 L24 28 Q32 25 40 28 L52 18 V52 Q32 60 12 52 Z" fill="#F2B544"/>
+  <circle cx="24" cy="38" r="4" fill="#0F1420"/>
+  <circle cx="40" cy="38" r="4" fill="#0F1420"/>
+  <path d="M29 45 L32 48 L35 45 Z" fill="#B8332B"/>
+</svg>

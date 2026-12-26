@@ -124,6 +124,7 @@
   --ambre-clair: #FFD27A;
   --rouge:       #B8332B;   /* tampon, accusation, erreurs */
   --rouge-vif:   #E05A4F;   /* stress élevé */
+  --rouge-encre: #8E2620;   /* rouge des liens sur papier et kraft : contraste 6:1 (LB-016) */
   --vert:        #5FB3A1;   /* calme, validé */
 
   /* Papier (carnet, dossiers, pièces à conviction) */
@@ -205,7 +206,7 @@ a:hover {
   left: 8px;
   top: -60px;
   z-index: 100;
-  padding: 10px 16px;
+  padding: 12px 16px;            /* 44 px de haut au moins : zone tactile (LB-016) */
   background: var(--ambre);
   color: var(--nuit);
   font-weight: 700;
@@ -270,6 +271,7 @@ a:hover {
 .entete__logo {
   display: flex;
   align-items: center;
+  min-height: 44px;              /* zone tactile (LB-016) */
   gap: 12px;
   text-decoration: none;
   color: var(--titre);
@@ -297,12 +299,20 @@ a:hover {
   margin-left: auto;
 }
 .entete__nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;              /* zone tactile sur téléphone (LB-016) */
   font-family: var(--police-titre);
   font-size: 19px;
   letter-spacing: 0.12em;
   color: var(--texte);
   text-decoration: none;
   padding: 6px 0;
+}
+/* « S'inscrire » : la règle ci-dessus (plus précise que .btn--petit) lui
+   retirait sa marge intérieure, et le texte débordait du fond ambre (LB-016). */
+.entete__nav a.btn {
+  padding: 0 14px;
 }
 .entete__nav a:hover,
 .entete__nav a[aria-current="page"] {
@@ -518,7 +528,7 @@ a:hover {
   background: var(--nuit-2);
   color: var(--texte);
   font-family: var(--police-machine);
-  font-size: 15px;
+  font-size: 16px;               /* 16 px : sinon l'iPhone zoome tout seul sur le champ (LB-016) */
 }
 .champ::placeholder {
   color: var(--texte-doux);
@@ -594,6 +604,7 @@ a:hover {
 }
 /* Bouton « Déconnexion » qui ressemble aux autres liens du menu. */
 .entete__lien-bouton {
+  min-height: 44px;              /* zone tactile (LB-016) */
   padding: 6px 0;
   border: none;
   background: none;
@@ -696,8 +707,10 @@ a:hover {
 .legal li + li {
   margin-top: 8px;
 }
-.dossier a {
-  color: var(--rouge);
+/* Liens dans une chemise kraft. :not(.btn) : un bouton garde ses propres
+   couleurs (le bouton ambre de /tarifs/ était écrit en rouge, contraste 3,2:1). */
+.dossier a:not(.btn) {
+  color: var(--rouge-encre);     /* --rouge n'atteignait que 4,2:1 sur le kraft (LB-016) */
   font-weight: 600;
 }
 .dossier .etiquette {

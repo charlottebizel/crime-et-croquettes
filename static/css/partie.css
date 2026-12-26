@@ -95,7 +95,7 @@
 .synopsis summary {
   cursor: pointer;
   color: var(--ambre);
-  padding: 6px 0;
+  padding: 12px 0;               /* 44 px de haut : zone tactile (LB-016) */
 }
 .synopsis p {
   max-width: 70ch;
@@ -770,7 +770,7 @@
   gap: 8px;
 }
 .avis__bouton {
-  min-height: 38px;
+  min-height: 44px;              /* zone tactile sur téléphone (LB-016) */
   padding: 0 12px;
   border: 2px dashed currentColor;
   border-radius: 3px;
