@@ -11,8 +11,11 @@ Pour l'instant :
   - donner un avis et une note sur une entrée du carnet (spec §4, étape 6) ;
   - faire tourner une case de la fiche (inconnu → barré → validé → inconnu) ;
   - tirer une pièce à conviction (spec §4, étape 5), avec le plafond
-    `cartes_par_partie` du palier de l'hôte (LB-009).
-Ces trois dernières actions n'appellent jamais l'IA : elles ne coûtent rien.
+    `cartes_par_partie` du palier de l'hôte (LB-009) ;
+  - accuser (spec §4, étape 7) : accusation juste → partie gagnée ; fausse →
+    le joueur est éliminé, la partie est perdue quand tous se sont trompés
+    (décision D-002, LB-011).
+Ces quatre dernières actions n'appellent jamais l'IA : elles ne coûtent rien.
 
 Les refus (saisie, partie terminée, quota) lèvent une ErreurJeu : la vue
 API la traduit en réponse JSON (type + message pour le joueur, spec §5.4).
@@ -31,6 +34,7 @@ from ia import services as ia_services
 from ia.erreurs import ErreurIA
 
 from .models import (
+    Accusation,
     AvisCarnet,
     CartePreuve,
     CarteTiree,
@@ -318,6 +322,80 @@ def tirer_carte(partie, joueur) -> ResultatCarte:
             entree.liens_lieux.add(carte.lieu)
 
     return ResultatCarte(carte=carte, entree=entree)
+
+
+# --- Accuser (spec §4, étape 7 ; décision D-002 ; LB-011) -----------------------
+
+
+def est_elimine(partie, joueur) -> bool:
+    """Vrai si `joueur` a déjà fait une fausse accusation dans `partie` (D-002)."""
+    return Accusation.objects.filter(partie=partie, joueur=joueur, correcte=False).exists()
+
+
+def peut_accuser(partie, joueur) -> bool:
+    """Le joueur peut accuser : partie en cours et pas encore éliminé."""
+    return partie.statut == Partie.Statut.EN_COURS and not est_elimine(partie, joueur)
+
+
+def accuser(partie, joueur, suspect_id, objet_id, lieu_id) -> Accusation:
+    """Enregistre l'accusation de `joueur` et applique la règle D-002.
+
+    - Juste : la partie est gagnée, pour tous ses joueurs (statut « gagnee »).
+    - Fausse : CE joueur est éliminé (il ne peut plus accuser), la partie
+      continue pour les autres. Quand tous les joueurs se sont trompés, la
+      partie est perdue (statut « perdue »).
+    Aucun appel à l'IA : la comparaison se fait avec la solution en base.
+
+    La vue doit déjà avoir vérifié que `joueur` participe à `partie`.
+    """
+    enquete = partie.enquete
+    suspect = Suspect.objects.filter(pk=suspect_id, enquete=enquete).first()
+    objet = Objet.objects.filter(pk=objet_id, enquete=enquete).first()
+    lieu = Lieu.objects.filter(pk=lieu_id, enquete=enquete).first()
+    if suspect is None or objet is None or lieu is None:
+        raise SaisieInvalide("Choisissez un suspect, un objet et un lieu de cette enquête.")
+
+    with transaction.atomic():
+        # Verrou sur la partie : si deux joueurs accusent en même temps, le
+        # second attend la fin du premier et voit la partie déjà terminée.
+        partie = Partie.objects.select_for_update().select_related("enquete").get(pk=partie.pk)
+        if partie.statut != Partie.Statut.EN_COURS:
+            raise ActionInterdite("Cette enquête est terminée : le dossier est classé.")
+        if est_elimine(partie, joueur):
+            raise ActionInterdite(
+                "Vous avez déjà accusé à tort : vous ne pouvez plus accuser dans cette enquête."
+            )
+
+        enquete = partie.enquete
+        correcte = (
+            suspect.pk == enquete.coupable_id
+            and objet.pk == enquete.objet_crime_id
+            and lieu.pk == enquete.lieu_crime_id
+        )
+        accusation = Accusation.objects.create(
+            partie=partie,
+            joueur=joueur,
+            suspect=suspect,
+            objet=objet,
+            lieu=lieu,
+            correcte=correcte,
+        )
+
+        if correcte:
+            partie.statut = Partie.Statut.GAGNEE
+        else:
+            # Perdue quand chaque joueur encore inscrit s'est trompé au moins une fois.
+            joueurs = set(partie.participations.values_list("joueur_id", flat=True))
+            elimines = set(
+                partie.accusations.filter(correcte=False).values_list("joueur_id", flat=True)
+            )
+            if joueurs <= elimines:
+                partie.statut = Partie.Statut.PERDUE
+        if partie.statut != Partie.Statut.EN_COURS:
+            partie.terminee_le = timezone.now()
+            partie.save(update_fields=["statut", "terminee_le"])
+
+    return accusation
 
 
 # --- Créer une partie (spec §4, étapes 1 et 2) ---------------------------------
