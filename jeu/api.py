@@ -12,7 +12,8 @@ Contenu :
   - les vraies parties, lues en base (jeu/lecture.py), pour leurs joueurs ;
   - écriture, via jeu/services.py : poser une question à un suspect (LB-007),
     donner son avis sur une entrée du carnet, faire tourner une case de la
-    fiche. Les autres écritures (carte, accusation) suivront la même forme.
+    fiche, tirer une pièce à conviction (LB-009). L'accusation suivra la
+    même forme.
 
 Format d'erreur commun à toute l'API :
     {"erreur": {"type": "<code court>", "message": "<phrase pour le joueur>"}}
@@ -247,3 +248,29 @@ def tourner_case(request, pk: int, case_id: int):
         return _refus(refus)
     element = case.suspect or case.objet or case.lieu
     return JsonResponse({"case": {"id": case.pk, "nom": element.nom, "etat": case.etat}})
+
+
+@require_POST
+def tirer_carte(request, pk: int):
+    """POST /api/parties/<pk>/cartes/tirer/ — tire la prochaine pièce à conviction (spec §5.4).
+
+    Corps : {} (ignoré). Réponse : {"carte": {code, titre, texte, etiquette},
+    "entree": dict entrée §6.4, "compteurs": §6.6}. Aucun appel à l'IA (LB-009).
+    Refus : partie terminée → 403 « interdit », plus de carte permise → 403 « quota ».
+    """
+    partie, erreur = _partie_du_joueur(request, pk)
+    if erreur:
+        return erreur
+
+    try:
+        resultat = services.tirer_carte(partie, request.user)
+    except services.ErreurJeu as refus:
+        return _refus(refus)
+    # Une pièce vient d'être tirée : personne n'a encore donné d'avis dessus.
+    return JsonResponse(
+        {
+            "carte": lecture.carte(resultat.carte),
+            "entree": lecture.entree(resultat.entree, None),
+            "compteurs": lecture.compteurs(partie),
+        }
+    )
