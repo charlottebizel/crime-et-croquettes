@@ -5,6 +5,8 @@ Pour l'instant :
   - poser une question à un suspect (spec §4, étape 4), avec le quota
     `questions_par_partie` du palier de l'hôte ;
   - créer la fiche de déduction d'un joueur (spec §3.4, 15 cases) ;
+  - rejoindre une partie avec son code d'invitation (spec §4, étape 3),
+    JOUEURS_MAX enquêteurs au plus (LB-012) ;
   - créer une partie : tirage de la solution, génération de l'enquête par
     l'IA, puis lancement (spec §4, étapes 1 et 2), avec le quota
     `parties_par_mois` du palier vérifié AVANT l'appel ;
@@ -12,8 +14,11 @@ Pour l'instant :
   - faire tourner une case de la fiche (inconnu → barré → validé → inconnu) ;
   - tirer une pièce à conviction (spec §4, étape 5), avec le plafond
     `cartes_par_partie` du palier de l'hôte (LB-009) ;
+  - accuser (spec §4, étape 7) : accusation juste → partie gagnée ; fausse →
+    le joueur est éliminé, la partie est perdue quand tous se sont trompés
+    (décision D-002, LB-011) ;
   - retirer une partie de « Mes parties » sans l'effacer (LB-015).
-Ces trois dernières actions n'appellent jamais l'IA : elles ne coûtent rien.
+Accuser, tirer une carte, annoter et retirer n'appellent jamais l'IA : elles ne coûtent rien.
 
 Les refus (saisie, partie terminée, quota) lèvent une ErreurJeu : la vue
 API la traduit en réponse JSON (type + message pour le joueur, spec §5.4).
@@ -32,6 +37,7 @@ from ia import services as ia_services
 from ia.erreurs import ErreurIA
 
 from .models import (
+    Accusation,
     AvisCarnet,
     CartePreuve,
     CarteTiree,
@@ -48,6 +54,7 @@ from .models import (
 )
 
 QUESTION_MAX = 300
+JOUEURS_MAX = 6  # enquêteurs par partie, hôte compris (comme au Cluedo ; LB-012)
 THEME_MAX = 60  # Enquete.theme
 NOTE_MAX = 200  # AvisCarnet.note
 AVIS_POSSIBLES = {"", *AvisCarnet.Avis.values}  # "" = retirer son avis
@@ -208,6 +215,48 @@ def assurer_fiche(partie, joueur) -> None:
     CaseFiche.objects.bulk_create(a_creer)
 
 
+# --- Rejoindre une partie avec son code (spec §4, étape 3 ; LB-012) -------------
+
+
+def rejoindre_partie(joueur, code: str) -> tuple[Partie, bool]:
+    """Ajoute `joueur` à la partie du code d'invitation `code`.
+
+    Renvoie (partie, nouveau) : nouveau = False si le joueur y participait déjà
+    (hôte ou invité) ; dans ce cas, rien n'est recréé.
+    Refus (ErreurJeu) : code inconnu, partie terminée, partie complète
+    (JOUEURS_MAX). Le code arrive déjà nettoyé par RejoindreForm ; on le
+    renettoie par sécurité (défense en profondeur).
+    """
+    code = (code or "").strip().upper()
+    with transaction.atomic():
+        # Verrou sur la partie : deux joueurs qui rejoignent en même temps ne
+        # peuvent pas dépasser JOUEURS_MAX à eux deux.
+        partie = (
+            Partie.objects.select_for_update()
+            .select_related("enquete", "hote")
+            .filter(code_invitation=code)
+            .first()
+        )
+        if partie is None:
+            raise SaisieInvalide(
+                "Aucune enquête ne correspond à ce code. Vérifiez-le et réessayez."
+            )
+        if partie.participations.filter(joueur=joueur).exists():
+            return partie, False
+        if partie.statut != Partie.Statut.EN_COURS:
+            raise ActionInterdite("Cette enquête est terminée : on ne peut plus la rejoindre.")
+        if partie.participations.count() >= JOUEURS_MAX:
+            raise ActionInterdite(
+                f"Cette enquête est complète ({JOUEURS_MAX} enquêteurs au maximum)."
+            )
+        # get_or_create + contrainte unique (partie, joueur) : jamais de doublon.
+        Participation.objects.get_or_create(
+            partie=partie, joueur=joueur, defaults={"role": Participation.Role.JOUEUR}
+        )
+        assurer_fiche(partie, joueur)  # ses 15 cases de fiche (spec §3.4)
+    return partie, True
+
+
 def _partie_en_cours(partie) -> None:
     if partie.statut != Partie.Statut.EN_COURS:
         raise ActionInterdite("Cette enquête est terminée : le dossier est classé.")
@@ -319,6 +368,80 @@ def tirer_carte(partie, joueur) -> ResultatCarte:
             entree.liens_lieux.add(carte.lieu)
 
     return ResultatCarte(carte=carte, entree=entree)
+
+
+# --- Accuser (spec §4, étape 7 ; décision D-002 ; LB-011) -----------------------
+
+
+def est_elimine(partie, joueur) -> bool:
+    """Vrai si `joueur` a déjà fait une fausse accusation dans `partie` (D-002)."""
+    return Accusation.objects.filter(partie=partie, joueur=joueur, correcte=False).exists()
+
+
+def peut_accuser(partie, joueur) -> bool:
+    """Le joueur peut accuser : partie en cours et pas encore éliminé."""
+    return partie.statut == Partie.Statut.EN_COURS and not est_elimine(partie, joueur)
+
+
+def accuser(partie, joueur, suspect_id, objet_id, lieu_id) -> Accusation:
+    """Enregistre l'accusation de `joueur` et applique la règle D-002.
+
+    - Juste : la partie est gagnée, pour tous ses joueurs (statut « gagnee »).
+    - Fausse : CE joueur est éliminé (il ne peut plus accuser), la partie
+      continue pour les autres. Quand tous les joueurs se sont trompés, la
+      partie est perdue (statut « perdue »).
+    Aucun appel à l'IA : la comparaison se fait avec la solution en base.
+
+    La vue doit déjà avoir vérifié que `joueur` participe à `partie`.
+    """
+    enquete = partie.enquete
+    suspect = Suspect.objects.filter(pk=suspect_id, enquete=enquete).first()
+    objet = Objet.objects.filter(pk=objet_id, enquete=enquete).first()
+    lieu = Lieu.objects.filter(pk=lieu_id, enquete=enquete).first()
+    if suspect is None or objet is None or lieu is None:
+        raise SaisieInvalide("Choisissez un suspect, un objet et un lieu de cette enquête.")
+
+    with transaction.atomic():
+        # Verrou sur la partie : si deux joueurs accusent en même temps, le
+        # second attend la fin du premier et voit la partie déjà terminée.
+        partie = Partie.objects.select_for_update().select_related("enquete").get(pk=partie.pk)
+        if partie.statut != Partie.Statut.EN_COURS:
+            raise ActionInterdite("Cette enquête est terminée : le dossier est classé.")
+        if est_elimine(partie, joueur):
+            raise ActionInterdite(
+                "Vous avez déjà accusé à tort : vous ne pouvez plus accuser dans cette enquête."
+            )
+
+        enquete = partie.enquete
+        correcte = (
+            suspect.pk == enquete.coupable_id
+            and objet.pk == enquete.objet_crime_id
+            and lieu.pk == enquete.lieu_crime_id
+        )
+        accusation = Accusation.objects.create(
+            partie=partie,
+            joueur=joueur,
+            suspect=suspect,
+            objet=objet,
+            lieu=lieu,
+            correcte=correcte,
+        )
+
+        if correcte:
+            partie.statut = Partie.Statut.GAGNEE
+        else:
+            # Perdue quand chaque joueur encore inscrit s'est trompé au moins une fois.
+            joueurs = set(partie.participations.values_list("joueur_id", flat=True))
+            elimines = set(
+                partie.accusations.filter(correcte=False).values_list("joueur_id", flat=True)
+            )
+            if joueurs <= elimines:
+                partie.statut = Partie.Statut.PERDUE
+        if partie.statut != Partie.Statut.EN_COURS:
+            partie.terminee_le = timezone.now()
+            partie.save(update_fields=["statut", "terminee_le"])
+
+    return accusation
 
 
 # --- Créer une partie (spec §4, étapes 1 et 2) ---------------------------------

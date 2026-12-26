@@ -5,13 +5,17 @@
      urlApi   : adresse de la partie dans l'API (ex. /api/parties/demo/)
      modeDemo : true = actions serveur désactivées ; avis et fiche
                 fonctionnent quand même, mais restent dans le navigateur
+     urlListe, urlNouvelle : adresses « Mes parties » et « Nouvelle enquête »
+                (boutons de l'écran de résultat)
 
    Rôle :
      - charge l'état de la partie (GET urlApi) puis la conversation du
        suspect choisi (GET urlApi + "suspects/<id>/") ;
      - garde cet état et le transmet aux composants enfants ;
      - réagit à leurs événements (choisir un suspect, poser une question,
-       tirer une carte, donner un avis, cocher la fiche) ;
+       tirer une carte, donner un avis, cocher la fiche, accuser) ;
+     - affiche l'écran de résultat à la place du plateau quand la partie
+       est finie (LB-011, décision D-002) ;
      - gère les onglets Carnet / Fiche (clavier compris).
 
    Adresses et formats des requêtes : docs/specification.md §5.4.
@@ -19,8 +23,10 @@
 
 import CarteSuspect from "./CarteSuspect.js";
 import Compteurs from "./Compteurs.js";
+import EcranResultat from "./EcranResultat.js";
 import EntreeCarnet from "./EntreeCarnet.js";
 import FicheDeduction from "./FicheDeduction.js";
+import FormulaireAccusation from "./FormulaireAccusation.js";
 import Interrogatoire from "./Interrogatoire.js";
 import PieceConviction from "./PieceConviction.js";
 import { envoyerJSON, lireJSON } from "../api.js";
@@ -51,14 +57,18 @@ export default {
   components: {
     CarteSuspect,
     Compteurs,
+    EcranResultat,
     EntreeCarnet,
     FicheDeduction,
+    FormulaireAccusation,
     Interrogatoire,
     PieceConviction,
   },
   props: {
     urlApi: { type: String, required: true },
     modeDemo: { type: Boolean, default: false },
+    urlListe: { type: String, default: "/parties/" },
+    urlNouvelle: { type: String, default: "/parties/nouvelle/" },
   },
   data() {
     const ongletMemorise = lireMemoire(CLE_ONGLET);
@@ -71,6 +81,7 @@ export default {
       chargementSuspect: false,
       envoiEnCours: false,
       erreurAction: "",
+      erreurAccusation: "", // affichée dans la fenêtre d'accusation
       onglet: ONGLETS.includes(ongletMemorise) ? ongletMemorise : "carnet",
       titreInactif: TITRE_INACTIF_DEMO,
     };
@@ -84,6 +95,23 @@ export default {
     },
     peutTirer() {
       return !this.modeDemo && this.etat.compteurs.peut_tirer_carte && !this.envoiEnCours;
+    },
+    /** Clé `accusation` (spec §6.8) ; absente en démo. */
+    accusation() {
+      return (this.etat && this.etat.accusation) || null;
+    },
+    peutAccuser() {
+      return !this.modeDemo && Boolean(this.accusation && this.accusation.peut_accuser);
+    },
+    /** Info-bulle du bouton Accuser quand il est désactivé. */
+    titreAccuser() {
+      if (this.modeDemo) {
+        return this.titreInactif;
+      }
+      if (this.accusation && this.accusation.eliminee) {
+        return "Vous avez déjà accusé à tort dans cette enquête.";
+      }
+      return null;
     },
   },
   mounted() {
@@ -219,6 +247,35 @@ export default {
       }
     },
 
+    /* ---------------- Accusation (LB-011, décision D-002) ---------------- */
+
+    ouvrirAccusation() {
+      if (!this.peutAccuser) {
+        return;
+      }
+      this.erreurAccusation = "";
+      this.$refs.formulaire.ouvrir();
+    },
+
+    async accuser(choix) {
+      this.envoiEnCours = true;
+      this.erreurAccusation = "";
+      try {
+        const r = await envoyerJSON(this.urlApi + "accuser/", choix);
+        this.$refs.formulaire.fermer();
+        this.etat.accusation = r.accusation;
+        this.etat.partie.statut = r.statut;
+        // Partie finie : `resultat` arrive rempli et l'écran de résultat
+        // remplace le plateau. Sinon (joueur éliminé, coéquipiers en
+        // jeu), le bandeau « hors jeu » s'affiche au-dessus du plateau.
+        this.etat.resultat = r.resultat;
+      } catch (erreur) {
+        this.erreurAccusation = erreur.message; // la fenêtre reste ouverte, choix gardés
+      } finally {
+        this.envoiEnCours = false;
+      }
+    },
+
     /* ---------------- Onglets Carnet / Fiche ---------------- */
 
     choisirOnglet(nom, donnerFocus) {
@@ -250,10 +307,16 @@ export default {
       <button type="button" class="btn" @click="charger">Réessayer</button>
     </div>
 
+    <!-- Partie finie (gagnée ou perdue) : le dénouement remplace le plateau. -->
+    <div v-else-if="etat.resultat" class="ecran-partie">
+      <EcranResultat :resultat="etat.resultat" :titre="etat.enquete.titre"
+                     :url-liste="urlListe" :url-nouvelle="urlNouvelle" />
+    </div>
+
     <div v-else class="ecran-partie">
       <p v-if="modeDemo" class="bandeau-demo" role="note">
         <strong>Démonstration</strong> : enquête d'exemple, sans IA. Changez de suspect, donnez votre avis sur les témoignages et cochez votre fiche :
-        rien n'est enregistré. Questions, cartes et accusation seront branchées avec le jeu complet.
+        rien n'est enregistré. Questions, cartes et accusation se jouent dans une vraie partie : créez un compte pour mener l'enquête.
       </p>
 
       <!-- Entête de l'affaire -->
@@ -267,13 +330,25 @@ export default {
         </div>
         <div class="affaire__actions">
           <Compteurs :compteurs="etat.compteurs" />
-          <!-- Accuser : l'écran d'accusation sera la prochaine feature -->
-          <button type="button" class="btn btn--tampon" disabled :title="titreInactif">
+          <!-- Accuser : ouvre la fenêtre FormulaireAccusation (LB-011) -->
+          <button type="button" class="btn btn--tampon" :disabled="!peutAccuser || envoiEnCours"
+                  :title="titreAccuser" aria-haspopup="dialog" @click="ouvrirAccusation">
             <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg>
             Accuser
           </button>
         </div>
       </header>
+
+      <!-- Joueur éliminé (D-002) : la partie continue pour ses coéquipiers. -->
+      <p v-if="accusation && accusation.eliminee" class="bandeau-elimine" role="status">
+        <strong>Accusation fausse : vous êtes hors jeu.</strong>
+        Vous ne pouvez plus accuser, mais vous pouvez encore aider vos coéquipiers : ils peuvent toujours trouver le coupable.
+      </p>
+
+      <FormulaireAccusation v-if="accusation && !modeDemo" ref="formulaire"
+                            :choix="accusation.choix" :fiche="etat.fiche"
+                            :envoi-en-cours="envoiEnCours" :erreur="erreurAccusation"
+                            @confirmer="accuser" />
 
       <details class="synopsis">
         <summary class="machine">Lire le résumé de l'affaire</summary>

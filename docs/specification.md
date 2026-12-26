@@ -170,12 +170,12 @@ Rôle administrateur = `user.is_staff`.
 
 1. **Créer une enquête** : le joueur choisit un thème et une difficulté. Vérification du quota `parties_par_mois`. Le code tire au hasard l'indice du coupable, de l'objet et du lieu (0–4). Appel IA de génération (§7.1) avec ces indices. Validation (§7.3). Échec de validation → 1 nouvel essai maximum, puis statut `erreur` et message clair.
 2. **Lancer la partie** : création de `Partie`, `Participation` (hôte), `EtatSuspect` ×5, `CaseFiche` ×15.
-3. **Rejoindre** avec le code d'invitation : `Participation` + `CaseFiche` ×15 pour le nouveau joueur.
+3. **Rejoindre** avec le code d'invitation : `Participation` (rôle `joueur`) + `CaseFiche` ×15 pour le nouveau joueur. Partie en cours seulement, **6 enquêteurs au maximum** hôte compris (`jeu.services.JOUEURS_MAX`). Déjà inscrit → simple redirection. Pas d'appel IA.
 4. **Interroger** un suspect : vérification du quota `questions_par_partie` → appel IA (§7.2) → validation → enregistrement du `Message` question, du `Message` réponse, mise à jour de `EtatSuspect.stress`, création des `EntreeCarnet`, incrément de `questions_posees`.
 5. **Tirer une carte** : la prochaine `CartePreuve` par `ordre` non encore tirée → `CarteTiree` + `EntreeCarnet` de type `preuve`. **Pas d'appel IA.**
 6. **Annoter** une entrée du carnet, **barrer/valider** une case de fiche : pas d'appel IA.
 6 bis. **Retirer de ma liste** (LB-015) : `Participation.masquee_le` = maintenant. **Rien n'est effacé** : le quota `parties_par_mois` compte les parties créées et ne doit pas être rendu ; le journal `AppelIA` reste complet ; les autres enquêteurs continuent. Une partie masquée n'apparaît plus dans « Mes parties » et répond 404 à ce joueur (page et API). Une partie en cours exige la confirmation `confirmer=1`.
-7. **Accuser** : comparaison avec la solution en base. Bonne réponse → `gagnee`. Mauvaise → **[À valider ensemble]** partie perdue pour ce joueur, ou pénalité et possibilité de réessayer.
+7. **Accuser** : comparaison avec la solution en base. Bonne réponse → `gagnee`. Mauvaise → **ce joueur est éliminé** (il ne peut plus accuser, il garde l'accès à la partie) ; quand tous les joueurs se sont trompés → `perdue` (décision D-002). Pas d'appel IA.
 
 ---
 
@@ -187,7 +187,7 @@ Rôle administrateur = `user.is_staff`.
 
 | Méthode | URL | name | Template | Remarque |
 |---|---|---|---|---|
-| GET | `/` | `pages:accueil` | `pages/accueil.html` | Landing page |
+| GET | `/` | `pages:accueil` | `pages/accueil.html` | Landing page publique (O6). Contexte : `paliers` (formules lues en base), `suspect_scene` (un suspect de `jeu/demo.py` : `nom`, `role`, `apparence`, pour la mini-scène). Captures fixes dans `static/img/accueil/` ✅ (LB-013) |
 | GET | `/tarifs/` | `pages:tarifs` | `pages/tarifs.html` | Paliers depuis la base. Contexte : `paliers` (chacun porte `cout_ia` = sa ligne de `gestion.pricing`, ou `None` tant que le coût n'est pas mesuré), `pricing` (`gestion.pricing.Pricing`), `taux` (`gestion.taux.taux_du_jour()`) ✅ (coût IA mesuré : LB-010) |
 | GET | `/legal/` | `pages:legal` | `pages/legal.html` | Mentions, confidentialité, transparence IA |
 | GET/POST | `/comptes/inscription/` | `comptes:inscription` | `comptes/inscription.html` | |
@@ -201,9 +201,9 @@ Rôle administrateur = `user.is_staff`.
 | Méthode | URL | name | Réponse |
 |---|---|---|---|
 | GET | `/parties/demo/` | `jeu:partie_demo` | Coquille `jeu/partie.html`, API `/api/parties/demo/`, mode démo. **Publique.** |
-| GET | `/parties/` | `jeu:liste` | `jeu/liste.html` : les parties du joueur (sauf celles qu'il a retirées), lien « Reprendre l'enquête » et bouton « Retirer de ma liste » ✅ |
+| GET | `/parties/` | `jeu:liste` | `jeu/liste.html` : les parties du joueur (sauf celles qu'il a retirées), lien « Reprendre l'enquête », bouton « Retirer de ma liste », formulaire « Rejoindre une enquête », phrase d'invitation avec le code pour l'hôte d'une partie en cours (contexte : `participations`, `form_rejoindre`, `joueurs_max`) ✅ |
 | GET/POST | `/parties/nouvelle/` | `jeu:nouvelle` | `jeu/nouvelle.html` (contexte : `form`, `parties_restantes`, `parties_max`) ; POST → `jeu.services.creer_partie` puis redirection vers la partie ✅ |
-| POST | `/parties/rejoindre/` | `jeu:rejoindre` | champ `code` → redirection |
+| POST | `/parties/rejoindre/` | `jeu:rejoindre` | champ `code` (minuscules, espaces et tirets acceptés) → redirection vers la partie ; refus (code inconnu, partie terminée ou complète) → `jeu/liste.html` avec l'erreur et la saisie conservée ✅ (LB-012) |
 | POST | `/parties/<int:pk>/retirer/` | `jeu:retirer` | champ `confirmer` (`1`, obligatoire si la partie est en cours) → `jeu.services.retirer_partie`, redirection vers « Mes parties » avec un message. Partie absente de ses dossiers → 404, GET → 405 ✅ (LB-015) |
 | GET | `/parties/<int:pk>/` | `jeu:partie` | Coquille `jeu/partie.html` avec `url_api` = `/api/parties/<pk>/`, `mode_demo` = False (paramètre optionnel `?suspect=<id>`, lu par Vue). Crée la fiche du joueur si elle manque (`jeu.services.assurer_fiche`) ✅ |
 
@@ -234,7 +234,7 @@ Toutes les adresses se construisent à partir de **l'adresse de la partie** `P` 
 | POST | `P` `cartes/tirer/` | `{}` | `{"carte": {code, titre, texte, etiquette}, "entree": §6.4, "compteurs": §6.6}` | réel ✅ (LB-009, `jeu.services.tirer_carte` : prochaine carte par `ordre`, plafond `cartes_par_partie` de l'hôte → 403 `quota`, partie terminée → 403 `interdit`) ; démo → 405 |
 | POST | `P` `carnet/<eid>/avis/` | `{"avis": "fiable"\|"douteux"\|"faux"\|"", "note"?: "…"}` | `{"entree": §6.4 à jour}` | réel ✅ (`jeu.services.donner_avis` ; `note` absente = note inchangée) ; démo → 405 |
 | POST | `P` `fiche/<cid>/` | `{}` | `{"case": {id, nom, etat}}` (l'état tourne : inconnu → barre → valide → inconnu) | réel ✅ (`jeu.services.tourner_case`, seulement les cases du joueur connecté) ; démo → 405 |
-| POST | `P` `accuser/` | `{"suspect": id, "objet": id, "lieu": id}` | `{"correcte": bool, "statut": "gagnee"\|"perdue"\|"en_cours"}` (+ la solution seulement si la partie est finie) | à faire, écran Vue à faire |
+| POST | `P` `accuser/` | `{"suspect": id, "objet": id, "lieu": id}` | `{"correcte": bool, "statut": "gagnee"\|"perdue"\|"en_cours", "accusation": §6.8, "resultat": §6.9 ou null}` (la solution n'est dans `resultat` que si la partie est finie) | réel ✅ (LB-011, `jeu.services.accuser`, règle D-002 ; ids manquants ou d'une autre enquête → 400 `saisie`, partie terminée ou joueur éliminé → 403 `interdit`) ; démo → 405 |
 
 Règles communes :
 - **Accès** : les vraies parties exigent la connexion et la participation (`get_object_or_404(Partie, pk=pk, participations__joueur=request.user)`, §8). La démo est publique, en lecture seule (POST → 405).
@@ -276,6 +276,8 @@ Les noms ci-dessous sont **le contrat**. Pour les écrans de jeu (Vue), ce sont 
 | `compteurs` | dict (6.6) |
 | `joueurs` | liste des pseudos de la partie |
 | `inspecteur` | dict `apparence` de l'avatar du joueur (fixe pour l'instant) |
+| `accusation` | dict (6.8) : ce que le joueur connecté peut faire, et les choix du formulaire. Absent en démo. |
+| `resultat` | dict (6.9) quand la partie est finie, sinon `null`. Absent en démo. |
 
 ### 6.2 Dict suspect
 
@@ -340,6 +342,29 @@ Calculé par `gestion/statistiques.py` à partir du journal `ia.AppelIA`. Montan
 | `derniers_appels` | 20 derniers appels `{id, date, pseudo, type, modele, jetons_entree, jetons_sortie, cout_usd, duree_ms, succes, erreur}` — **jamais** `erreur_detail` (réservé à l'admin Django) |
 
 `cout_moyen_generation` et `cout_moyen_question` servent au calcul du pricing (§10).
+
+### 6.8 Accusation (joueur connecté, D-002)
+
+```python
+{ "peut_accuser": True,          # partie en cours et joueur pas éliminé
+  "eliminee": False,             # ce joueur a déjà accusé à tort
+  "choix": { "suspects": [{"id": 3, "nom": "Duchesse"}, ...],
+             "objets":   [{"id": 8, "nom": "Pelote de laine"}, ...],
+             "lieux":    [{"id": 13, "nom": "Cuisine"}, ...] } }
+```
+
+### 6.9 Résultat (seulement quand la partie est finie)
+
+```python
+{ "statut": "gagnee",                                   # ou "perdue"
+  "solution": { "suspect": {"id", "nom", "role", "apparence"},
+                "objet": "Boîte en carton", "lieu": "Cuisine" },
+  "trouve_par": "moustache",                            # None si perdue
+  "preuves": [ {code, titre, texte, etiquette, "tiree": bool}, ... ],  # cartes qui prouvaient la solution
+  "accusations": [ {"joueur", "suspect", "objet", "lieu", "correcte"}, ... ],
+  "bilan": { "questions_posees": 12, "cartes_tirees": 4, "accusations": 1 } }
+```
+Tant que la partie est en cours, `resultat` vaut `null`, même pour un joueur éliminé (§8).
 
 ---
 
@@ -450,7 +475,11 @@ Dans tous les cas : `AppelIA(succes=False, erreur_type=…)`, la question est re
 
 ### 7.6 Faux fournisseur (`ia/fournisseurs/faux.py`)
 
-Utilisé quand `IA_FOURNISSEUR=faux` (local par défaut, CI, tests). Renvoie des JSON valides prédéfinis (une enquête de démo, des réponses de suspect variées), avec un coût fictif de 0 et des jetons simulés. Permet aussi de renvoyer volontairement un JSON invalide pour les tests.
+Utilisé quand `IA_FOURNISSEUR=faux` (local par défaut, CI, tests). Renvoie des JSON valides, avec un coût fictif de 0 et des jetons simulés. Permet aussi de renvoyer volontairement un JSON invalide pour les tests.
+
+Il ne lit que les messages reçus, comme le vrai modèle (LB-014) :
+- **génération** : la solution vient de la ligne « SOLUTION IMPOSÉE ». Le méfait (vase, saumon, canapé) est choisi d'après les mots du thème. Les 5 suspects ont chacun un rôle, une personnalité, un alibi et un secret. Le savoir des innocents mène au lieu, à l'objet et au coupable. Les 6 cartes ont chacune leur texte ;
+- **interrogatoire** : il lit la fiche du suspect, son stress et la question, devine le sujet de la question (alibi, témoignage, accusation, secret, compliment, autre) et répond avec la fiche. Le coupable n'avoue jamais. Un témoignage donne un indice lié aux éléments cités. La même entrée donne toujours la même sortie.
 
 ---
 

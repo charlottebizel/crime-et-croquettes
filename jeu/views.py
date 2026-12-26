@@ -22,7 +22,7 @@ from django.views.decorators.http import require_POST
 from ia.erreurs import ErreurIA
 
 from . import demo, services
-from .forms import NouvelleEnqueteForm
+from .forms import NouvelleEnqueteForm, RejoindreForm
 from .models import Partie
 from .services import assurer_fiche
 
@@ -59,14 +59,57 @@ def partie_demo(request):
 
 
 @login_required
-def liste(request):
-    """« Mes parties » : les enquêtes du joueur connecté, la plus récente d'abord."""
+def liste(request, form_rejoindre=None):
+    """« Mes parties » : les enquêtes du joueur connecté, la plus récente d'abord.
+
+    Contient aussi le formulaire « Rejoindre une enquête » (LB-012). Quand
+    `rejoindre` refuse un code, elle rappelle cette vue avec le formulaire
+    rempli : le message d'erreur s'affiche et le code tapé reste dans le champ.
+    """
     participations = (
         services.participations_visibles(request.user)
         .select_related("partie__enquete", "partie__hote")
         .order_by("-partie__cree_le")
     )
-    return render(request, "jeu/liste.html", {"participations": participations})
+    return render(
+        request,
+        "jeu/liste.html",
+        {
+            "participations": participations,
+            "form_rejoindre": form_rejoindre or RejoindreForm(),
+            "joueurs_max": services.JOUEURS_MAX,
+        },
+    )
+
+
+@login_required
+@require_POST
+def rejoindre(request):
+    """POST /parties/rejoindre/ — rejoindre une partie avec son code (spec §4 étape 3, LB-012).
+
+    Code valide : le joueur est ajouté (Participation + 15 cases de fiche) et
+    redirigé vers la partie. Déjà inscrit : simple redirection. Refus (code
+    inconnu, partie terminée ou complète) : « Mes parties » revient avec le
+    message et la saisie conservée.
+    """
+    formulaire = RejoindreForm(request.POST)
+    if formulaire.is_valid():
+        try:
+            partie, nouveau = services.rejoindre_partie(
+                request.user, formulaire.cleaned_data["code"]
+            )
+        except services.ErreurJeu as refus:
+            formulaire.add_error("code", str(refus))
+        else:
+            if nouveau:
+                messages.success(
+                    request,
+                    f"Vous avez rejoint l'enquête de {partie.hote.username}. Bonne chance, agent !",
+                )
+            else:
+                messages.info(request, "Vous participez déjà à cette enquête.")
+            return redirect("jeu:partie", pk=partie.pk)
+    return liste(request, form_rejoindre=formulaire)
 
 
 @login_required
