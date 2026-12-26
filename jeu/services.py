@@ -11,7 +11,8 @@ Pour l'instant :
   - donner un avis et une note sur une entrée du carnet (spec §4, étape 6) ;
   - faire tourner une case de la fiche (inconnu → barré → validé → inconnu) ;
   - tirer une pièce à conviction (spec §4, étape 5), avec le plafond
-    `cartes_par_partie` du palier de l'hôte (LB-009).
+    `cartes_par_partie` du palier de l'hôte (LB-009) ;
+  - retirer une partie de « Mes parties » sans l'effacer (LB-015).
 Ces trois dernières actions n'appellent jamais l'IA : elles ne coûtent rien.
 
 Les refus (saisie, partie terminée, quota) lèvent une ErreurJeu : la vue
@@ -436,3 +437,28 @@ def creer_partie(joueur, theme: str, difficulte: str, fournisseur=None, solution
         appel.partie = partie
         appel.save(update_fields=["partie"])
     return partie
+
+
+# --- Retirer une partie de « Mes parties » (LB-015) ----------------------------
+
+
+def participations_visibles(joueur):
+    """Les participations de `joueur` qu'il n'a pas retirées de sa liste."""
+    return Participation.objects.filter(joueur=joueur, masquee_le__isnull=True)
+
+
+def retirer_partie(participation, confirme: bool) -> None:
+    """« Retirer de ma liste » : masque la partie pour CE joueur seulement.
+
+    Rien n'est effacé : le quota mensuel compte les parties créées, il ne doit
+    pas être rendu (sinon : créer, retirer, recommencer, au-delà du budget IA) ;
+    le journal AppelIA reste complet ; les autres enquêteurs continuent.
+    Une partie en cours exige une confirmation explicite (`confirme`), en plus
+    de l'alerte affichée par la page.
+    """
+    if participation.partie.statut == Partie.Statut.EN_COURS and not confirme:
+        raise SaisieInvalide(
+            "Cette enquête est encore en cours : confirmez pour la retirer de votre liste."
+        )
+    participation.masquee_le = timezone.now()
+    participation.save(update_fields=["masquee_le"])

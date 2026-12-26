@@ -8,7 +8,8 @@ avec l'adresse de l'API à lire. Les données arrivent ensuite en JSON
 
 Accès (spec §8) : les vraies parties exigent d'être connecté ET de participer
 à la partie. Une partie d'un autre joueur répond 404, comme si elle
-n'existait pas (on ne révèle pas son existence).
+n'existait pas (on ne révèle pas son existence). Une partie que le joueur a
+retirée de sa liste (LB-015) répond 404 aussi.
 """
 
 from django.contrib import messages
@@ -16,12 +17,13 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.csrf import ensure_csrf_cookie
+from django.views.decorators.http import require_POST
 
 from ia.erreurs import ErreurIA
 
 from . import demo, services
 from .forms import NouvelleEnqueteForm
-from .models import Participation, Partie
+from .models import Partie
 from .services import assurer_fiche
 
 # Erreurs de l'IA pendant la génération (spec §7.5) : message pour le joueur.
@@ -60,7 +62,7 @@ def partie_demo(request):
 def liste(request):
     """« Mes parties » : les enquêtes du joueur connecté, la plus récente d'abord."""
     participations = (
-        Participation.objects.filter(joueur=request.user)
+        services.participations_visibles(request.user)
         .select_related("partie__enquete", "partie__hote")
         .order_by("-partie__cree_le")
     )
@@ -72,8 +74,12 @@ def liste(request):
 def partie(request, pk):
     """Écran d'une vraie partie : la même application Vue que la démo,
     branchée sur /api/parties/<pk>/."""
+    # Les deux conditions dans le même filter() portent sur la MÊME participation.
     partie = get_object_or_404(
-        Partie.objects.select_related("enquete"), pk=pk, participations__joueur=request.user
+        Partie.objects.select_related("enquete"),
+        pk=pk,
+        participations__joueur=request.user,
+        participations__masquee_le__isnull=True,
     )
     assurer_fiche(partie, request.user)  # par sécurité : 15 cases pour ce joueur
     return render(
@@ -123,3 +129,27 @@ def nouvelle(request):
         "jeu/nouvelle.html",
         {"form": formulaire, "parties_restantes": restantes, "parties_max": maximum},
     )
+
+
+@login_required
+@require_POST
+def retirer(request, pk):
+    """« Retirer de ma liste » (LB-015) : la partie disparaît de « Mes parties »
+    pour ce joueur seulement. Rien n'est effacé (voir services.retirer_partie).
+
+    La page demande confirmation dans une fenêtre ; pour une partie en cours,
+    le serveur exige en plus le champ `confirmer`, au cas où la fenêtre serait
+    contournée.
+    """
+    participation = get_object_or_404(
+        services.participations_visibles(request.user).select_related("partie__enquete"),
+        partie_id=pk,
+    )
+    try:
+        services.retirer_partie(participation, confirme=request.POST.get("confirmer") == "1")
+    except services.ErreurJeu as refus:
+        messages.error(request, str(refus))
+    else:
+        titre = participation.partie.enquete.titre
+        messages.success(request, f"« {titre} » a été retirée de votre liste.")
+    return redirect("jeu:liste")

@@ -9,6 +9,12 @@
   Page Django simple (pas de Vue) : une liste de dossiers, chacun avec un
   lien vers l'écran de jeu de la partie (jeu:partie). La progression est
   en base : une partie se reprend exactement là où on l'a laissée.
+
+  « Retirer de ma liste » (LB-015) : un formulaire POST par dossier vers
+  jeu:retirer. Le petit script en bas ouvre d'abord une fenêtre d'alerte
+  (<dialog>) ; pour une partie en cours, il envoie aussi confirmer=1, que
+  le serveur exige. La partie n'est pas effacée : elle disparaît seulement
+  de la liste de ce joueur.
 {% endcomment %}
 
 {% block titre %}Mes parties · Crimes et Croquette{% endblock %}
@@ -33,9 +39,19 @@
               · {{ partie.questions_posees }} question{{ partie.questions_posees|pluralize }} posée{{ partie.questions_posees|pluralize }}
               · ouverte le {{ partie.cree_le|date:"j F Y" }}
             </p>
-            <a class="btn btn--ambre" href="{% url 'jeu:partie' partie.pk %}">
-              {% if partie.statut == "en_cours" %}Reprendre l'enquête{% else %}Revoir le dossier{% endif %}
-            </a>
+            <div class="dossier-partie__actions">
+              <a class="btn btn--ambre" href="{% url 'jeu:partie' partie.pk %}">
+                {% if partie.statut == "en_cours" %}Reprendre l'enquête{% else %}Revoir le dossier{% endif %}
+              </a>
+              {# data-* : lus par le script pour remplir la fenêtre d'alerte. #}
+              <form class="retirer" method="post" action="{% url 'jeu:retirer' partie.pk %}"
+                    data-titre="{{ partie.enquete.titre }}"
+                    data-en-cours="{% if partie.statut == 'en_cours' %}oui{% else %}non{% endif %}">
+                {% csrf_token %}
+                <input type="hidden" name="confirmer" value="">
+                <button type="submit" class="retirer__bouton">Retirer de ma liste</button>
+              </form>
+            </div>
           </li>
         {% endwith %}
       {% endfor %}
@@ -48,6 +64,51 @@
     </div>
   {% endif %}
 </section>
+
+{# Fenêtre d'alerte commune à tous les dossiers, remplie par le script. #}
+<dialog id="alerte-retirer" class="alerte-retirer" aria-labelledby="alerte-retirer-titre">
+  <form method="dialog">
+    <span class="tampon alerte-retirer__tampon" aria-hidden="true">Attention</span>
+    <h2 id="alerte-retirer-titre" class="alerte-retirer__titre">Retirer « <span data-alerte="titre"></span> » ?</h2>
+    <p class="alerte-retirer__en-cours" data-alerte="en-cours">
+      Cette enquête est encore en cours. Vous ne pourrez plus la reprendre.
+    </p>
+    <p>Elle disparaîtra de votre liste. Les autres enquêteurs, s'il y en a, pourront continuer sans vous.</p>
+    <div class="alerte-retirer__actions">
+      <button type="submit" value="annuler" class="btn" autofocus>Annuler</button>
+      <button type="submit" value="retirer" class="btn btn--ambre">Retirer de ma liste</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+  // « Retirer de ma liste » : on intercepte l'envoi du formulaire pour montrer
+  // l'alerte. Si le joueur confirme, on renvoie le formulaire pour de bon.
+  (function () {
+    const alerte = document.getElementById("alerte-retirer");
+    let formulaire = null; // le dossier en attente de confirmation
+
+    document.querySelectorAll("form.retirer").forEach(function (form) {
+      form.addEventListener("submit", function (evenement) {
+        evenement.preventDefault();
+        formulaire = form;
+        alerte.querySelector('[data-alerte="titre"]').textContent = form.dataset.titre;
+        // Le paragraphe « encore en cours » n'apparaît que pour une partie en cours.
+        alerte.querySelector('[data-alerte="en-cours"]').hidden = form.dataset.enCours !== "oui";
+        alerte.showModal();
+      });
+    });
+
+    alerte.addEventListener("close", function () {
+      if (alerte.returnValue === "retirer" && formulaire) {
+        formulaire.querySelector('[name="confirmer"]').value = "1";
+        formulaire.submit(); // submit() ne redéclenche pas l'événement : pas de boucle
+      }
+      formulaire = null;
+      alerte.returnValue = "";
+    });
+  })();
+</script>
 {% endblock %}
 
 {% block head_extra %}
@@ -105,6 +166,78 @@
     margin: 0 0 6px;
     font-size: 14px;
     color: var(--encre-douce);
+  }
+  /* Les deux actions d'un dossier : reprendre (ambre) et retirer (discret). */
+  .dossier-partie__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 18px;
+  }
+  .retirer {
+    margin: 0;
+  }
+  .retirer__bouton {
+    min-height: 44px;            /* zone tactile confortable sur téléphone */
+    padding: 0 4px;
+    border: none;
+    background: none;
+    color: var(--encre-douce);
+    font: inherit;
+    font-size: 14px;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  .retirer__bouton:hover,
+  .retirer__bouton:focus-visible {
+    color: var(--rouge);
+  }
+  /* Fenêtre d'alerte : une fiche kraft avec un tampon rouge. */
+  .alerte-retirer {
+    max-width: min(460px, calc(100vw - 32px));
+    padding: 28px 24px 22px;
+    border: none;
+    border-radius: 4px 12px 12px 12px;
+    background: var(--dossier);
+    color: var(--encre);
+    box-shadow: var(--ombre);
+    overflow: visible;           /* le tampon dépasse du bord */
+  }
+  .alerte-retirer::backdrop {
+    background: rgba(5, 8, 15, 0.72);
+  }
+  .alerte-retirer__tampon {
+    position: absolute;
+    top: -14px;
+    right: 18px;
+    transform: rotate(4deg);
+  }
+  .alerte-retirer__titre {
+    margin: 0 0 12px;
+    color: var(--encre);
+    font-size: 24px;
+    letter-spacing: 0.04em;
+  }
+  .alerte-retirer p {
+    margin: 0 0 10px;
+    line-height: 1.5;
+  }
+  .alerte-retirer__en-cours {
+    padding: 8px 10px;
+    border-left: 4px solid var(--rouge);
+    background: rgba(193, 51, 43, 0.1);
+    font-weight: 700;
+  }
+  .alerte-retirer__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 18px;
+  }
+  .alerte-retirer__actions .btn:not(.btn--ambre) {
+    color: var(--texte);
+    background: var(--nuit-2);
   }
   .dossiers-vide {
     padding: 24px;
