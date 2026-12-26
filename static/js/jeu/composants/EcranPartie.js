@@ -357,9 +357,9 @@ export default {
 
       <div class="plateau">
         <!-- Colonne gauche : suspects et pièces à conviction -->
-        <aside class="plateau__gauche">
+        <aside class="plateau__gauche" aria-label="Suspects et pièces à conviction">
           <section aria-labelledby="titre-suspects">
-            <h2 id="titre-suspects" class="titre-section"><span class="titre-section__num">01</span>Suspects</h2>
+            <h2 id="titre-suspects" class="titre-section"><span class="titre-section__num" aria-hidden="true">01</span>Suspects</h2>
             <div class="grille-suspects">
               <CarteSuspect v-for="s in etat.suspects" :key="s.id"
                             :suspect="s" :actif="s.id === suspectId"
@@ -369,7 +369,7 @@ export default {
 
           <section aria-labelledby="titre-pieces">
             <div class="entete-section">
-              <h2 id="titre-pieces" class="titre-section"><span class="titre-section__num">02</span>Pièces à conviction</h2>
+              <h2 id="titre-pieces" class="titre-section"><span class="titre-section__num" aria-hidden="true">02</span>Pièces à conviction</h2>
               <span class="machine texte-doux">{{ etat.compteurs.cartes_tirees }} / {{ etat.compteurs.cartes_max }}</span>
             </div>
             <div class="pieces">
@@ -392,7 +392,7 @@ export default {
                         @poser="poserQuestion" />
 
         <!-- Colonne droite : onglets Carnet / Fiche -->
-        <aside class="plateau__droite onglets onglets--actifs">
+        <aside class="plateau__droite onglets onglets--actifs" aria-label="Carnet et fiche de déduction">
           <div class="onglets__liste" role="tablist" aria-label="Carnet et fiche" @keydown="clavierOnglets">
             <button type="button" role="tab" id="onglet-carnet" ref="onglet-carnet" class="onglets__onglet"
                     aria-controls="panneau-carnet" :aria-selected="onglet === 'carnet' ? 'true' : 'false'"

@@ -110,8 +110,12 @@ export default {
         <p class="salle__ia">Suspect joué par une IA</p>
       </div>
 
-      <!-- aria-live : une nouvelle réponse est lue automatiquement -->
-      <div ref="conversation" class="conversation" aria-live="polite" :aria-busy="chargement ? 'true' : 'false'">
+      <!-- aria-live : une nouvelle réponse est lue automatiquement.
+           role="log" + tabindex="0" : la zone défile, elle doit pouvoir
+           recevoir le focus pour défiler au clavier (LB-016). -->
+      <div ref="conversation" class="conversation" role="log" tabindex="0"
+           :aria-label="'Conversation avec ' + suspect.nom"
+           aria-live="polite" :aria-busy="chargement ? 'true' : 'false'">
         <p v-if="chargement" class="conversation__chargement machine">Le suspect s'installe sous la lampe…</p>
         <template v-else-if="echanges.length">
           <template v-for="(message, index) in echanges" :key="index">

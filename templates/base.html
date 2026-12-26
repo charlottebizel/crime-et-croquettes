@@ -41,6 +41,9 @@
     requête ne part vers Google : l'adresse IP du visiteur reste chez nous.
   {% endcomment %}
 
+  {# Icône d'onglet (LB-016) : sans elle, le navigateur demande /favicon.ico, qui répond 404. #}
+  <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+
   {# Feuille de style du thème (polices, variables de couleurs, composants communs). #}
   <link rel="stylesheet" href="{% static 'css/theme.css' %}">
   {# Bouton « œil » des mots de passe (LB-006), sans effet sur les autres pages. #}
