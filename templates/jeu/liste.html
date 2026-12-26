@@ -4,7 +4,9 @@
   templates/jeu/liste.html — « Mes parties » (ticket LB-004)
   =====================================================================
   Vue : jeu.views.liste   ·   URL : jeu:liste   ·   connexion obligatoire
-  Contexte : participations (Participation, avec partie et enquête)
+  Contexte : participations (Participation, avec partie et enquête),
+             form_rejoindre (jeu.forms.RejoindreForm, LB-012),
+             joueurs_max (jeu.services.JOUEURS_MAX)
 
   Page Django simple (pas de Vue) : une liste de dossiers, chacun avec un
   lien vers l'écran de jeu de la partie (jeu:partie). La progression est
@@ -16,7 +18,20 @@
 {% block contenu %}
 <section class="mes-parties">
   <h1 class="titre-section"><span class="titre-section__num">01</span>Mes enquêtes</h1>
-  <p><a class="btn btn--ambre" href="{% url 'jeu:nouvelle' %}">Nouvelle enquête</a></p>
+  <div class="mes-parties__actions">
+    <a class="btn btn--ambre" href="{% url 'jeu:nouvelle' %}">Nouvelle enquête</a>
+
+    {# Rejoindre une enquête avec le code d'un ami (LB-012). En cas de refus, #}
+    {# la vue rejoindre renvoie cette page avec l'erreur et le code tapé.    #}
+    <form class="rejoindre" method="post" action="{% url 'jeu:rejoindre' %}" aria-labelledby="titre-rejoindre">
+      {% csrf_token %}
+      <h2 id="titre-rejoindre" class="rejoindre__titre">Rejoindre une enquête</h2>
+      <div class="rejoindre__ligne">
+        {% include "composants/champ.html" with champ=form_rejoindre.code %}
+        <button class="btn" type="submit">Rejoindre</button>
+      </div>
+    </form>
+  </div>
 
   {% if participations %}
     <ul class="dossiers">
@@ -28,6 +43,10 @@
               <span class="dossier-partie__statut">{{ partie.get_statut_display }}</span>
             </div>
             <h2 class="dossier-partie__titre">{{ partie.enquete.titre }}</h2>
+            {% if participation.role == "hote" and partie.statut == "en_cours" %}
+              {# Phrase d'invitation, pour l'hôte d'une partie en cours (LB-012). #}
+              <p class="dossier-partie__invitation">Donnez le code <strong class="machine">{{ partie.code_invitation }}</strong> à vos amis pour qu'ils rejoignent l'enquête ({{ joueurs_max }} enquêteurs au maximum).</p>
+            {% endif %}
             <p class="dossier-partie__infos">
               {% if participation.role == "hote" %}Vous menez l'enquête{% else %}Invité par {{ partie.hote.username }}{% endif %}
               · {{ partie.questions_posees }} question{{ partie.questions_posees|pluralize }} posée{{ partie.questions_posees|pluralize }}
@@ -43,7 +62,7 @@
   {% else %}
     <div class="dossiers-vide">
       <p class="machine">Aucun dossier pour l'instant, agent.</p>
-      <p>Ouvrez votre première enquête avec le bouton ci-dessus, ou essayez d'abord l'enquête de démonstration.</p>
+      <p>Ouvrez votre première enquête avec le bouton ci-dessus, rejoignez celle d'un ami avec son code, ou essayez d'abord l'enquête de démonstration.</p>
       <a class="btn btn--ambre" href="{% url 'jeu:partie_demo' %}">Lancer l'enquête de démo</a>
     </div>
   {% endif %}
@@ -114,6 +133,43 @@
   }
   .dossiers-vide p {
     margin: 0 0 10px;
+  }
+  /* Nouvelle enquête + Rejoindre (LB-012) : côte à côte, empilés sur téléphone. */
+  .mes-parties__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+    margin: 0 0 28px;
+  }
+  .rejoindre {
+    flex: 1 1 300px;
+    max-width: 420px;
+  }
+  .rejoindre__titre {
+    margin: 0 0 6px;
+    font-size: 20px;
+    letter-spacing: 0.12em;
+  }
+  .rejoindre__ligne {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+  }
+  .rejoindre__ligne .groupe-champ {
+    flex: 1;
+    margin-bottom: 0;
+  }
+  .rejoindre__ligne .btn {
+    min-height: 46px;
+  }
+  .rejoindre .erreur-champ {
+    max-width: 320px;
+  }
+  .dossier-partie__invitation {
+    margin: 0;
+    font-size: 14px;
   }
 </style>
 {% endblock %}

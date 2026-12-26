@@ -170,7 +170,7 @@ Rôle administrateur = `user.is_staff`.
 
 1. **Créer une enquête** : le joueur choisit un thème et une difficulté. Vérification du quota `parties_par_mois`. Le code tire au hasard l'indice du coupable, de l'objet et du lieu (0–4). Appel IA de génération (§7.1) avec ces indices. Validation (§7.3). Échec de validation → 1 nouvel essai maximum, puis statut `erreur` et message clair.
 2. **Lancer la partie** : création de `Partie`, `Participation` (hôte), `EtatSuspect` ×5, `CaseFiche` ×15.
-3. **Rejoindre** avec le code d'invitation : `Participation` + `CaseFiche` ×15 pour le nouveau joueur.
+3. **Rejoindre** avec le code d'invitation : `Participation` (rôle `joueur`) + `CaseFiche` ×15 pour le nouveau joueur. Partie en cours seulement, **6 enquêteurs au maximum** hôte compris (`jeu.services.JOUEURS_MAX`). Déjà inscrit → simple redirection. Pas d'appel IA.
 4. **Interroger** un suspect : vérification du quota `questions_par_partie` → appel IA (§7.2) → validation → enregistrement du `Message` question, du `Message` réponse, mise à jour de `EtatSuspect.stress`, création des `EntreeCarnet`, incrément de `questions_posees`.
 5. **Tirer une carte** : la prochaine `CartePreuve` par `ordre` non encore tirée → `CarteTiree` + `EntreeCarnet` de type `preuve`. **Pas d'appel IA.**
 6. **Annoter** une entrée du carnet, **barrer/valider** une case de fiche : pas d'appel IA.
@@ -200,9 +200,9 @@ Rôle administrateur = `user.is_staff`.
 | Méthode | URL | name | Réponse |
 |---|---|---|---|
 | GET | `/parties/demo/` | `jeu:partie_demo` | Coquille `jeu/partie.html`, API `/api/parties/demo/`, mode démo. **Publique.** |
-| GET | `/parties/` | `jeu:liste` | `jeu/liste.html` : les parties du joueur, lien « Reprendre l'enquête » ✅ |
+| GET | `/parties/` | `jeu:liste` | `jeu/liste.html` : les parties du joueur, lien « Reprendre l'enquête », formulaire « Rejoindre une enquête », phrase d'invitation avec le code pour l'hôte d'une partie en cours (contexte : `participations`, `form_rejoindre`, `joueurs_max`) ✅ |
 | GET/POST | `/parties/nouvelle/` | `jeu:nouvelle` | `jeu/nouvelle.html` (contexte : `form`, `parties_restantes`, `parties_max`) ; POST → `jeu.services.creer_partie` puis redirection vers la partie ✅ |
-| POST | `/parties/rejoindre/` | `jeu:rejoindre` | champ `code` → redirection |
+| POST | `/parties/rejoindre/` | `jeu:rejoindre` | champ `code` (minuscules, espaces et tirets acceptés) → redirection vers la partie ; refus (code inconnu, partie terminée ou complète) → `jeu/liste.html` avec l'erreur et la saisie conservée ✅ (LB-012) |
 | GET | `/parties/<int:pk>/` | `jeu:partie` | Coquille `jeu/partie.html` avec `url_api` = `/api/parties/<pk>/`, `mode_demo` = False (paramètre optionnel `?suspect=<id>`, lu par Vue). Crée la fiche du joueur si elle manque (`jeu.services.assurer_fiche`) ✅ |
 
 Contexte de la coquille `jeu/partie.html` : `titre_page`, `url_api`, `mode_demo`. La vue est décorée par `@ensure_csrf_cookie` (Vue renvoie ce cookie dans `X-CSRFToken`).
