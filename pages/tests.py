@@ -3,13 +3,13 @@ from pathlib import Path
 from django.urls import reverse
 
 
-def test_accueil_repond(client):
+def test_accueil_repond(client, db):
     reponse = client.get(reverse("pages:accueil"))
     assert reponse.status_code == 200
     assert "Crimes et Croquette" in reponse.content.decode()
 
 
-def test_accueil_propose_la_demo(client):
+def test_accueil_propose_la_demo(client, db):
     """Le bouton de l'accueil mène à l'écran de partie de démonstration."""
     contenu = client.get(reverse("pages:accueil")).content.decode()
     assert f'href="{reverse("jeu:partie_demo")}"' in contenu
@@ -33,7 +33,7 @@ def test_page_legale_annonce_l_hebergement_aux_etats_unis(client):
     assert "clauses contractuelles types de la Commission européenne" in contenu
 
 
-def test_lien_legal_dans_le_pied_de_page(client):
+def test_lien_legal_dans_le_pied_de_page(client, db):
     """Le pied de page de toutes les pages (base.html) mène à la page légale."""
     contenu = client.get(reverse("pages:accueil")).content.decode()
     assert f'href="{reverse("pages:legal")}"' in contenu

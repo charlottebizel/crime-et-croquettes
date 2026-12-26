@@ -186,7 +186,7 @@ Rôle administrateur = `user.is_staff`.
 
 | Méthode | URL | name | Template | Remarque |
 |---|---|---|---|---|
-| GET | `/` | `pages:accueil` | `pages/accueil.html` | Landing page |
+| GET | `/` | `pages:accueil` | `pages/accueil.html` | Landing page publique (O6). Contexte : `paliers` (formules lues en base), `suspect_scene` (un suspect de `jeu/demo.py` : `nom`, `role`, `apparence`, pour la mini-scène). Captures fixes dans `static/img/accueil/` ✅ (LB-013) |
 | GET | `/tarifs/` | `pages:tarifs` | `pages/tarifs.html` | Paliers depuis la base. Contexte : `paliers` (chacun porte `cout_ia` = sa ligne de `gestion.pricing`, ou `None` tant que le coût n'est pas mesuré), `pricing` (`gestion.pricing.Pricing`), `taux` (`gestion.taux.taux_du_jour()`) ✅ (coût IA mesuré : LB-010) |
 | GET | `/legal/` | `pages:legal` | `pages/legal.html` | Mentions, confidentialité, transparence IA |
 | GET/POST | `/comptes/inscription/` | `comptes:inscription` | `comptes/inscription.html` | |
