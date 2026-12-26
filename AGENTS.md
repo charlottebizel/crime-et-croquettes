@@ -53,7 +53,7 @@ Les skills du groupe vivent dans `.agents/skills/`. Claude Code les lit dans `.c
 
 - **Avant le code, un plan.** Pour toute tâche qui dépasse une petite correction : ce que tu as compris, les fichiers touchés, les questions qui restent. Attends la réponse.
 - **Une tâche, une branche, une PR.** Tu ne fais ni commit ni push sans qu'on te le demande. Tu ne pousses jamais sur `main`, tu ne forces jamais un push.
-- **Chaque PR est relue par l'autre membre** avant le merge.
+- **La relecture par l'autre membre est facultative** : chacun peut fusionner sa PR quand la CI est verte (décision D-003). Une PR qui touche au domaine de l'autre le dit dans sa description.
 - **Un gros travail se découpe en lots.** Prépare le plan, les tickets et les lots, puis attends la validation du découpage. Confie chaque lot à un sous-agent avec sa consigne (`consignes/consigne-lot.md`). Vérifie ce qu'il rend et fais-lui corriger avant de présenter le résultat. Un sous-agent n'en lance aucun autre.
 - **Avant de dire « fini »** : lance les vérifications du skill et montre leurs sorties réelles. Termine par deux listes : ce que tu as vérifié, ce que tu n'as pas vérifié.
 - **Pas de sortie inventée.** Une commande que tu n'as pas lancée n'a pas de résultat.
@@ -72,7 +72,7 @@ Les skills du groupe vivent dans `.agents/skills/`. Claude Code les lit dans `.c
    Format : `revue-NN/nom-de-la-feature` (numéro de la revue sur deux chiffres, puis la feature en minuscules avec des tirets), par exemple `revue-02/oeil-mot-de-passe`, `revue-03/endpoint-interroger`. Les branches déjà poussées avant cette règle (`feature/vue-ecran-partie`, `feature/revue-2`) gardent leur nom.
 5. Code commenté et expliqué.
 6. Signaler à chaque fois qu'une capture d'écran est à faire pour le rapport (quoi capturer et pourquoi).
-7. Rappeler à chaque PR de demander la review de Charlotte.
+7. À chaque PR, signaler ce qui touche au domaine de Charlotte, pour qu'elle puisse le relire si elle le souhaite (relecture facultative depuis le 2026-12-26, D-003).
 
 **Charlotte** : (à compléter par Charlotte)
 
