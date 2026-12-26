@@ -1,0 +1,439 @@
+/* =====================================================================
+   static/css/accueil.css — Landing page (templates/pages/accueil.html, LB-013)
+   =====================================================================
+   Couleurs, polices et rayons : variables de theme.css (var(--ambre)…).
+   Sections : 1. accroche  2. mini-scène animée  3. blocs (étapes,
+   bénéfices, captures, formules, transparence)  4. appel final
+   5. animation réduite  6. téléphone.
+   ===================================================================== */
+
+.landing {
+  display: flex;
+  flex-direction: column;
+  gap: 72px;
+  padding-top: 32px;
+}
+
+/* ---------------------------------------------------------------------
+   1. Accroche
+   --------------------------------------------------------------------- */
+.accroche {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 40px;
+}
+.accroche__texte {
+  flex: 1 1 380px;
+}
+.accroche__surtitre {
+  margin: 0 0 10px;
+  color: var(--ambre);
+  font-size: 14px;
+}
+.accroche__titre {
+  margin: 0 0 16px;
+  font-size: clamp(38px, 6vw, 64px);
+  line-height: 1.02;
+}
+.accroche__intro {
+  max-width: 560px;
+  margin: 0;
+  color: var(--texte-doux);
+  font-size: 18px;
+  line-height: 1.6;
+}
+.accroche__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin-top: 28px;
+}
+/* Bouton principal plus grand : c'est l'action de la page. */
+.accroche__bouton {
+  min-height: 56px;
+  padding: 0 26px;
+  font-size: 24px;
+  box-shadow: 0 8px 24px rgba(242, 181, 68, 0.3);
+}
+.accroche__precision {
+  margin: 12px 0 0;
+  color: var(--texte-doux);
+  font-size: 13px;
+}
+
+/* ---------------------------------------------------------------------
+   2. Mini-scène d'interrogatoire (animée en CSS)
+   Chronologie : la question (0,4 s), la réponse (1,6 s), l'indice (2,8 s) ;
+   la jauge de stress monte en même temps que la réponse.
+   --------------------------------------------------------------------- */
+.scene {
+  flex: 1 1 360px;
+  max-width: 480px;
+  margin: 0;
+  border: 1px solid var(--bord);
+  border-radius: 12px;
+  background: var(--nuit-2);
+  box-shadow: var(--ombre);
+  overflow: hidden;
+}
+.scene__salle {
+  position: relative;
+  height: 210px;
+  background: repeating-linear-gradient(180deg, var(--nuit-3) 0 22px, var(--nuit-2) 22px 24px);
+  overflow: hidden;
+}
+.scene__lampe {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 46px;
+  height: 18px;
+  margin-left: -23px;
+  border-radius: 0 0 23px 23px;
+  background: #3A4152;
+}
+.scene__faisceau {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  width: 280px;
+  height: 200px;
+  margin-left: -140px;
+  background: linear-gradient(180deg, rgba(242, 181, 68, 0.28), rgba(242, 181, 68, 0));
+  clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%);
+  animation: scene-lampe 3s ease-in-out infinite alternate;
+}
+.scene__portrait {
+  position: absolute;
+  bottom: 30px;
+  left: 50%;
+  width: 120px;
+  height: 120px;
+  margin-left: -60px;
+}
+.scene__nom {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  margin: 0;
+  padding: 0 8px;
+  transform: translateX(-50%);
+  background: var(--nuit);
+  border: 1px solid var(--papier);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.scene__stress {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 110px;
+  padding: 8px 10px;
+  border: 1px solid var(--bord);
+  border-radius: var(--rayon);
+  background: var(--nuit);
+  font-size: 12px;
+}
+.scene__stress-titre {
+  display: block;
+  margin-bottom: 6px;
+  font-family: var(--police-titre);
+  letter-spacing: 0.12em;
+}
+.scene__stress-barre {
+  display: block;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--nuit-3);
+  overflow: hidden;
+}
+.scene__stress-niveau {
+  display: block;
+  width: 72%;
+  height: 100%;
+  background: var(--rouge-vif);
+  transform-origin: left;
+  animation: scene-stress 1.2s ease-out 1.6s both;
+}
+.scene__conversation {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+}
+.scene__bulle {
+  max-width: 88%;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 15px;
+  line-height: 1.45;
+  animation: scene-apparition 0.5s ease-out both;
+}
+.scene__bulle--joueur {
+  align-self: flex-end;
+  background: var(--nuit-3);
+  border: 1px solid var(--bord-fort);
+  animation-delay: 0.4s;
+}
+.scene__bulle--suspect {
+  align-self: flex-start;
+  background: var(--papier);
+  color: var(--encre);
+  font-family: var(--police-machine);
+  font-size: 14px;
+  animation-delay: 1.6s;
+}
+.scene__auteur {
+  display: block;
+  margin-bottom: 2px;
+  font-family: var(--police-titre);
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  color: var(--ambre);
+}
+.scene__bulle--suspect .scene__auteur {
+  color: #8E2620;
+}
+.scene__indice {
+  margin: 4px 0 0;
+  color: var(--texte-doux);
+  font-size: 13px;
+  animation: scene-apparition 0.5s ease-out 2.8s both;
+}
+.scene__tampon {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 0 6px;
+  background: var(--rouge);
+  color: #FFFFFF;
+  font-family: var(--police-titre);
+  letter-spacing: 0.1em;
+  transform: rotate(-3deg);
+}
+.scene__legende {
+  padding: 10px 16px 14px;
+  border-top: 1px solid var(--bord);
+  color: var(--texte-doux);
+  font-size: 12px;
+}
+
+@keyframes scene-apparition {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes scene-stress {
+  from { transform: scaleX(0.3); }
+  to { transform: scaleX(1); }
+}
+@keyframes scene-lampe {
+  from { opacity: 0.75; }
+  to { opacity: 1; }
+}
+
+/* ---------------------------------------------------------------------
+   3. Blocs : étapes, bénéfices, captures, formules, transparence
+   --------------------------------------------------------------------- */
+.bloc > .titre-section {
+  margin: 0 0 24px;
+}
+
+.etapes,
+.benefices,
+.formules {
+  display: grid;
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.etapes {
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+}
+.etape {
+  position: relative;
+  padding: 22px 18px 18px;
+  border: 1px solid var(--bord);
+  border-radius: var(--rayon);
+  background: var(--nuit-2);
+}
+.etape__num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  margin-bottom: 10px;
+  border: 2px solid var(--ambre);
+  border-radius: 50%;
+  color: var(--ambre);
+  font-family: var(--police-titre);
+  font-size: 22px;
+}
+.etape__titre,
+.benefice__titre {
+  margin: 0 0 8px;
+  font-size: 22px;
+}
+.etape p,
+.benefice p {
+  margin: 0;
+  color: var(--texte-doux);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.benefices {
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+.benefice {
+  padding: 18px;
+  border-left: 3px solid var(--ambre);
+  background: rgba(242, 181, 68, 0.05);
+}
+
+/* Captures : des photos de dossier, légèrement de travers. */
+.captures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 28px;
+}
+.capture {
+  margin: 0;
+  padding: 10px 10px 14px;
+  background: var(--papier);
+  color: var(--encre);
+  box-shadow: var(--ombre);
+}
+.capture:nth-child(1) { transform: rotate(-1.2deg); }
+.capture:nth-child(2) { transform: rotate(0.8deg); }
+.capture:nth-child(3) { transform: rotate(-0.6deg); }
+.capture img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--encre-douce);
+}
+.capture figcaption {
+  margin-top: 10px;
+  font-family: var(--police-machine);
+  font-size: 13px;
+  text-align: center;
+}
+
+.formules {
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  max-width: 720px;
+}
+.formule {
+  padding: 22px 20px;
+  border-radius: 4px 12px 12px 12px;
+  background: var(--dossier);
+  color: var(--encre);
+  box-shadow: var(--ombre);
+}
+.formule__nom {
+  margin: 0;
+  color: var(--encre);
+  font-size: 30px;
+}
+.formule__prix {
+  margin: 4px 0 10px;
+  font-size: 24px;
+  font-weight: 700;
+}
+.formule__prix span {
+  font-size: 13px;
+  font-weight: 400;
+}
+.formule__quotas {
+  margin: 0;
+  color: var(--encre-douce);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.formules__lien {
+  margin: 18px 0 0;
+  color: var(--texte-doux);
+  font-size: 14px;
+}
+
+.transparence {
+  max-width: 760px;
+  padding: 20px 24px;
+  border: 1px dashed var(--bord-fort);
+  border-radius: var(--rayon);
+}
+.transparence__titre {
+  margin: 0 0 8px;
+  font-size: 22px;
+}
+.transparence p {
+  margin: 0;
+  color: var(--texte-doux);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+/* ---------------------------------------------------------------------
+   4. Appel à l'action final
+   --------------------------------------------------------------------- */
+.final {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-bottom: 24px;
+  text-align: center;
+}
+.final__titre {
+  margin: 0 0 18px;
+  font-size: clamp(28px, 4vw, 40px);
+}
+.final__portrait {
+  width: 140px;
+  height: 140px;
+  border: 3px solid var(--ambre);
+  border-radius: 50%;
+  background: var(--nuit-3);
+  overflow: hidden;
+  box-shadow: 0 0 40px rgba(242, 181, 68, 0.35);
+}
+.final__actions {
+  justify-content: center;
+}
+
+/* ---------------------------------------------------------------------
+   5. Animation réduite : tout est affiché tout de suite, sans mouvement.
+   --------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .scene__faisceau,
+  .scene__bulle,
+  .scene__indice,
+  .scene__stress-niveau {
+    animation: none;
+  }
+}
+
+/* ---------------------------------------------------------------------
+   6. Téléphone
+   --------------------------------------------------------------------- */
+@media (max-width: 640px) {
+  .landing {
+    gap: 56px;
+    padding-top: 16px;
+  }
+  .accroche__bouton {
+    width: 100%;
+    justify-content: center;
+    font-size: 22px;
+  }
+  .accroche__actions .btn {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+  .capture:nth-child(n) {
+    transform: none;
+  }
+}

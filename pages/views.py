@@ -5,11 +5,20 @@ from django.shortcuts import render
 from comptes.models import Palier
 from gestion.pricing import calculer
 from gestion.taux import taux_du_jour
+from jeu import demo
 
 
 def accueil(request):
-    """Landing page publique (template remplacé par le frontend)."""
-    return render(request, "pages/accueil.html")
+    """Landing page publique (exigence O6, LB-013).
+
+    Contexte :
+      - paliers : les formules Free / Pro lues en base (O6 : au moins deux
+        paliers, présentés aussi sur la landing) ;
+      - suspect_scene : Gros Minou, suspect de l'enquête de démo, pour la
+        mini-scène d'interrogatoire animée (son portrait vient de son apparence).
+    """
+    contexte = {"paliers": Palier.objects.all(), "suspect_scene": demo.SUSPECTS[1]}
+    return render(request, "pages/accueil.html", contexte)
 
 
 def legal(request):
