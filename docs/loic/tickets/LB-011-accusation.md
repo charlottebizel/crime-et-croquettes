@@ -5,6 +5,7 @@ statut: en cours
 membre: Loïc
 branche: revue-04/accusation
 créé: 2026-12-26
+mis-à-jour: 2026-12-26
 ---
 ## Objectif
 
@@ -26,7 +27,7 @@ Règle d'une accusation fausse : décision **D-002** (proposée par Loïc le 26/
 - [x] Tests : `jeu/test_api_accusation.py` (22 tests).
 - [x] Essai réel dans Chrome (sans fenêtre) sur une base d'essai : fausse accusation de `joueur` → bandeau ; juste de `moustache` → « Affaire résolue » ; rechargement → résultat gardé ; téléphone (390 px) ; aucune erreur dans la console.
 - [ ] Essai par Loïc dans son navigateur.
-- [ ] D-002 validée par Charlotte, PR relue.
+- [ ] D-002 acceptée par Charlotte.
 
 ## Notes
 
@@ -37,3 +38,4 @@ Règle d'une accusation fausse : décision **D-002** (proposée par Loïc le 26/
 - Pas de migration : le modèle `Accusation` existait déjà.
 - Le texte du bandeau de démo ne dit plus « seront branchées avec le jeu complet ».
 - Les noms d'objets et de lieux sont affichés tels qu'en base, sans article (« avec Boîte en carton, dans Cuisine »).
+- 2026-12-26 (fin de session) : PR #42 fusionnée dans `main` par Qoquan, sans relecture (elle n'est plus obligatoire depuis le 26/12). L'agent a testé dans Chrome sans fenêtre (fausse accusation → bandeau, bonne accusation → « Affaire résolue », téléphone), mais la case « Essai par Loïc » attend son propre essai. D-002 est toujours « proposée » : Charlotte doit l'accepter. Après la fusion de #46, `accuser` ne compte plus les joueurs qui ont retiré la partie (`tous_elimines`).

@@ -5,6 +5,7 @@ statut: en cours
 membre: Loïc
 branche: revue-04/rejoindre-code
 créé: 2026-12-26
+mis-à-jour: 2026-12-26
 ---
 ## Objectif
 
@@ -23,9 +24,10 @@ Décisions de Loïc (26/12) : **6 enquêteurs au maximum** par partie, hôte com
 - [x] Formulaire « Rejoindre une enquête » sur « Mes parties » ; phrase d'invitation pour l'hôte d'une partie en cours seulement.
 - [x] Tests : `jeu/test_rejoindre.py`.
 - [ ] Essai par Loïc dans son navigateur.
-- [ ] PR relue par Charlotte.
+- Relecture de Charlotte : plus obligatoire avant la fusion (règle du groupe changée le 26/12).
 
 ## Notes
 
 - 2026-12-26 : écrit par l'agent. Fichiers : `jeu/services.py` (`JOUEURS_MAX`, `rejoindre_partie`), `jeu/forms.py` (`RejoindreForm`), `jeu/views.py` (vue `rejoindre`, `liste` passe `form_rejoindre` et `joueurs_max`), `jeu/urls.py`, `templates/jeu/liste.html`, `jeu/test_rejoindre.py`, spec §4.3 et §5.2. Pas de migration.
 - Fichiers du domaine backend (`services.py`, `forms.py`, `views.py`, `urls.py`) : à signaler dans la PR.
+- 2026-12-26 (fin de session) : PR #43 fusionnée dans `main` par Qoquan, sans relecture (elle n'est plus obligatoire depuis le 26/12). Reste : l'essai de Loïc dans son navigateur. Après #46, retaper le code d'une partie retirée la remet dans la liste (état `REVENU`).

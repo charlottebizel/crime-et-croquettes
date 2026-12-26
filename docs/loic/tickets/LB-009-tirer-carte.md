@@ -5,6 +5,7 @@ statut: en cours
 membre: Loïc
 branche: revue-04/tirer-carte
 créé: 2026-12-26
+mis-à-jour: 2026-12-26
 ---
 ## Objectif
 
@@ -23,10 +24,11 @@ Spec §4 étape 5 et §5.4. Tâche « Tirage des cartes : vue » de la répartit
 - [x] Aucun appel à l'IA (aucun `AppelIA` créé).
 - [x] Tests : `jeu/test_api_cartes.py` (12 tests).
 - [ ] Vérifié dans le navigateur sur `SAUMON42` : tirer jusqu'à 6/6, la pièce et l'entrée du carnet apparaissent, le bouton se désactive.
-- [ ] PR relue par Charlotte.
+- Relecture de Charlotte : plus obligatoire avant la fusion (règle du groupe changée le 26/12).
 
 ## Notes
 
 - 2026-12-26 : écrit par l'agent. Fichiers : `jeu/services.py` (`cartes_max`, `tirer_carte`), `jeu/lecture.py` (`compteurs` utilise `cartes_max`), `jeu/api.py` (vue `tirer_carte`), `jeu/api_urls.py` (adresses réelle et démo), `jeu/test_api_cartes.py`, `docs/specification.md` (§5.4 : « à faire » → « réel ✅ »). Aucun changement de modèle, pas de migration, aucun fichier Vue modifié.
 - Fichiers du domaine backend (`services.py`, `api.py`, `lecture.py`) : à signaler dans la PR.
 - Le `.venv` du projet était cassé sur la machine de Loïc (le Python uv 3.13.1 qui l'avait créé n'existait plus) : recréé le 2026-12-26 avec le Python 3.13 installé (`py -3.13 -m venv .venv`, puis `pip install -r requirements.txt`).
+- 2026-12-26 (fin de session) : PR #40 fusionnée dans `main` par Qoquan, sans relecture (elle n'est plus obligatoire depuis le 26/12). Reste : l'essai dans le navigateur sur `SAUMON42` (6/6 cartes, bouton désactivé).
