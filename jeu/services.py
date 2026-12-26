@@ -218,11 +218,18 @@ def assurer_fiche(partie, joueur) -> None:
 # --- Rejoindre une partie avec son code (spec §4, étape 3 ; LB-012) -------------
 
 
-def rejoindre_partie(joueur, code: str) -> tuple[Partie, bool]:
+# Ce que `rejoindre_partie` a fait (la vue choisit son message d'après lui).
+REJOINT = "nouveau"  # nouvelle participation
+DEJA_INSCRIT = "deja"  # il y participait déjà
+REVENU = "revenu"  # il l'avait retirée de sa liste (LB-015) : elle y revient
+
+
+def rejoindre_partie(joueur, code: str) -> tuple[Partie, str]:
     """Ajoute `joueur` à la partie du code d'invitation `code`.
 
-    Renvoie (partie, nouveau) : nouveau = False si le joueur y participait déjà
-    (hôte ou invité) ; dans ce cas, rien n'est recréé.
+    Renvoie (partie, etat), etat = REJOINT, DEJA_INSCRIT ou REVENU. S'il y
+    participait déjà, rien n'est recréé ; s'il l'avait retirée de sa liste,
+    elle y revient (sinon le lien mènerait à une page 404).
     Refus (ErreurJeu) : code inconnu, partie terminée, partie complète
     (JOUEURS_MAX). Le code arrive déjà nettoyé par RejoindreForm ; on le
     renettoie par sécurité (défense en profondeur).
@@ -241,8 +248,13 @@ def rejoindre_partie(joueur, code: str) -> tuple[Partie, bool]:
             raise SaisieInvalide(
                 "Aucune enquête ne correspond à ce code. Vérifiez-le et réessayez."
             )
-        if partie.participations.filter(joueur=joueur).exists():
-            return partie, False
+        deja = partie.participations.filter(joueur=joueur).first()
+        if deja is not None:
+            if deja.masquee_le is None:
+                return partie, DEJA_INSCRIT
+            deja.masquee_le = None
+            deja.save(update_fields=["masquee_le"])
+            return partie, REVENU
         if partie.statut != Partie.Statut.EN_COURS:
             raise ActionInterdite("Cette enquête est terminée : on ne peut plus la rejoindre.")
         if partie.participations.count() >= JOUEURS_MAX:
@@ -254,7 +266,7 @@ def rejoindre_partie(joueur, code: str) -> tuple[Partie, bool]:
             partie=partie, joueur=joueur, defaults={"role": Participation.Role.JOUEUR}
         )
         assurer_fiche(partie, joueur)  # ses 15 cases de fiche (spec §3.4)
-    return partie, True
+    return partie, REJOINT
 
 
 def _partie_en_cours(partie) -> None:
@@ -378,6 +390,20 @@ def est_elimine(partie, joueur) -> bool:
     return Accusation.objects.filter(partie=partie, joueur=joueur, correcte=False).exists()
 
 
+def tous_elimines(partie) -> bool:
+    """Vrai si chaque joueur ENCORE PRÉSENT s'est trompé au moins une fois (D-002).
+
+    Les joueurs qui ont retiré la partie de leur liste (LB-015) ne comptent
+    pas : ils ne peuvent plus accuser, la partie ne doit pas les attendre.
+    Faux s'il ne reste personne (rien à décider).
+    """
+    presents = set(
+        partie.participations.filter(masquee_le__isnull=True).values_list("joueur_id", flat=True)
+    )
+    elimines = set(partie.accusations.filter(correcte=False).values_list("joueur_id", flat=True))
+    return bool(presents) and presents <= elimines
+
+
 def peut_accuser(partie, joueur) -> bool:
     """Le joueur peut accuser : partie en cours et pas encore éliminé."""
     return partie.statut == Partie.Statut.EN_COURS and not est_elimine(partie, joueur)
@@ -430,12 +456,8 @@ def accuser(partie, joueur, suspect_id, objet_id, lieu_id) -> Accusation:
         if correcte:
             partie.statut = Partie.Statut.GAGNEE
         else:
-            # Perdue quand chaque joueur encore inscrit s'est trompé au moins une fois.
-            joueurs = set(partie.participations.values_list("joueur_id", flat=True))
-            elimines = set(
-                partie.accusations.filter(correcte=False).values_list("joueur_id", flat=True)
-            )
-            if joueurs <= elimines:
+            # Perdue quand chaque joueur encore présent s'est trompé au moins une fois.
+            if tous_elimines(partie):
                 partie.statut = Partie.Statut.PERDUE
         if partie.statut != Partie.Statut.EN_COURS:
             partie.terminee_le = timezone.now()
@@ -578,10 +600,21 @@ def retirer_partie(participation, confirme: bool) -> None:
     le journal AppelIA reste complet ; les autres enquêteurs continuent.
     Une partie en cours exige une confirmation explicite (`confirme`), en plus
     de l'alerte affichée par la page.
+
+    Si ce joueur était le dernier à pouvoir encore accuser (les autres se sont
+    tous trompés), la partie passe « perdue » : sinon elle resterait en cours
+    pour toujours (règle D-002).
     """
     if participation.partie.statut == Partie.Statut.EN_COURS and not confirme:
         raise SaisieInvalide(
             "Cette enquête est encore en cours : confirmez pour la retirer de votre liste."
         )
-    participation.masquee_le = timezone.now()
-    participation.save(update_fields=["masquee_le"])
+    with transaction.atomic():
+        # Même verrou que `accuser` : pas de décision croisée avec une accusation.
+        partie = Partie.objects.select_for_update().get(pk=participation.partie_id)
+        participation.masquee_le = timezone.now()
+        participation.save(update_fields=["masquee_le"])
+        if partie.statut == Partie.Statut.EN_COURS and tous_elimines(partie):
+            partie.statut = Partie.Statut.PERDUE
+            partie.terminee_le = timezone.now()
+            partie.save(update_fields=["statut", "terminee_le"])

@@ -138,3 +138,58 @@ def test_liste_affiche_le_bouton_et_l_alerte(client_connecte, partie):
     assert 'data-en-cours="oui"' in contenu
     assert '<dialog id="alerte-retirer"' in contenu
     assert "Cette enquête est encore en cours" in contenu
+
+
+# --- Avec « rejoindre par code » (LB-012) et l'accusation (D-002) -------------------
+
+
+def test_retaper_le_code_remet_la_partie_dans_la_liste(client_connecte, partie, joueur):
+    retirer(client_connecte, partie)
+    reponse = client_connecte.post(
+        reverse("jeu:rejoindre"), {"code": partie.code_invitation}, follow=True
+    )
+    assert reponse.status_code == 200  # la partie s'ouvre, plus de 404
+    assert "est revenue dans vos dossiers" in reponse.content.decode()
+    assert ma_participation(partie, joueur).masquee_le is None
+    # Pas de doublon : toujours une seule participation, toujours hôte.
+    assert partie.participations.filter(joueur=joueur).count() == 1
+    assert ma_participation(partie, joueur).role == Participation.Role.HOTE
+
+
+def fausse_accusation(partie, joueur):
+    """Accuse un innocent (la fabrique fait de Gros Minou le coupable)."""
+    enquete = partie.enquete
+    innocent = enquete.suspects.exclude(pk=enquete.coupable_id).first()
+    services.accuser(partie, joueur, innocent.pk, enquete.objet_crime_id, enquete.lieu_crime_id)
+
+
+@pytest.fixture
+def invite(partie):
+    invite = User.objects.create_user("pistache", "p@example.com", "x")
+    Participation.objects.create(partie=partie, joueur=invite, role=Participation.Role.JOUEUR)
+    services.assurer_fiche(partie, invite)
+    return invite
+
+
+def test_un_joueur_retire_ne_bloque_pas_la_defaite(partie, joueur, invite):
+    # L'invité retire la partie sans avoir accusé ; l'hôte se trompe : c'est perdu.
+    services.retirer_partie(ma_participation(partie, invite), confirme=True)
+    fausse_accusation(partie, joueur)
+    partie.refresh_from_db()
+    assert partie.statut == Partie.Statut.PERDUE
+
+
+def test_retirer_quand_les_autres_sont_elimines_perd_la_partie(partie, joueur, invite):
+    fausse_accusation(partie, joueur)
+    partie.refresh_from_db()
+    assert partie.statut == Partie.Statut.EN_COURS  # l'invité peut encore accuser
+    services.retirer_partie(ma_participation(partie, invite), confirme=True)
+    partie.refresh_from_db()
+    assert partie.statut == Partie.Statut.PERDUE
+    assert partie.terminee_le is not None
+
+
+def test_retirer_seul_sans_accusation_ne_termine_pas_la_partie(partie, joueur):
+    services.retirer_partie(ma_participation(partie, joueur), confirme=True)
+    partie.refresh_from_db()
+    assert partie.statut == Partie.Statut.EN_COURS

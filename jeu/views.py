@@ -95,17 +95,17 @@ def rejoindre(request):
     formulaire = RejoindreForm(request.POST)
     if formulaire.is_valid():
         try:
-            partie, nouveau = services.rejoindre_partie(
-                request.user, formulaire.cleaned_data["code"]
-            )
+            partie, etat = services.rejoindre_partie(request.user, formulaire.cleaned_data["code"])
         except services.ErreurJeu as refus:
             formulaire.add_error("code", str(refus))
         else:
-            if nouveau:
+            if etat == services.REJOINT:
                 messages.success(
                     request,
                     f"Vous avez rejoint l'enquête de {partie.hote.username}. Bonne chance, agent !",
                 )
+            elif etat == services.REVENU:
+                messages.success(request, "L'enquête est revenue dans vos dossiers.")
             else:
                 messages.info(request, "Vous participez déjà à cette enquête.")
             return redirect("jeu:partie", pk=partie.pk)

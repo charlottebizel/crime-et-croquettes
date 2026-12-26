@@ -20,7 +20,8 @@ Décision de Loïc (26/12) : **retirer de ma liste**, sans effacer. Une vraie su
 - [x] Rien n'est effacé : `Participation.masquee_le` est rempli et la partie reste en base. Le quota n'est pas rendu et `AppelIA` est intact.
 - [x] La partie retirée disparaît de la liste et répond 404 à ce joueur (page et API). Les autres enquêteurs continuent.
 - [x] La partie d'un autre joueur répond 404. Un visiteur non connecté va vers la connexion. GET → 405.
-- [x] Tests : `jeu/test_retirer.py` (10 tests).
+- [x] Tests : `jeu/test_retirer.py` (14 tests).
+- [x] Retaper le code d'une partie retirée la remet dans la liste ; un joueur qui a retiré la partie ne bloque plus la défaite (D-002).
 - [ ] PR relue par Charlotte.
 
 ## Notes
@@ -30,6 +31,7 @@ Décision de Loïc (26/12) : **retirer de ma liste**, sans effacer. Une vraie su
   - `jeu/services.py` (`participations_visibles`, `retirer_partie`) et `jeu/views.py` (`retirer`, filtre dans `liste` et `partie`), domaine de Charlotte ;
   - `jeu/api.py` (`_partie_du_joueur` ignore les participations masquées), `jeu/urls.py` ;
   - `templates/jeu/liste.html`, `jeu/test_retirer.py`, `docs/specification.md` (§3, §4, §5.2).
-- **À reprendre après la fusion de #43 (rejoindre par code)** : `rejoindre_partie` trouvera une participation masquée avec `get_or_create` et redirigera vers une page 404. Il faudra choisir entre remettre la partie dans la liste (`masquee_le = None`) ou refuser poliment.
-- **À reprendre après la fusion de #42 (accusation)** : un joueur qui a retiré la partie compte toujours parmi les participants. Une partie à plusieurs ne passe donc pas « perdue » tant qu'il n'a pas accusé. Il faudrait l'ignorer dans ce calcul.
-- Conflits probables avec #43 dans `templates/jeu/liste.html`, `jeu/views.py`, `jeu/urls.py` et la spec §5.2 : à résoudre à la fusion.
+- 2026-12-26 (après la fusion de #42 à #45 dans main) : conflits résolus par une fusion de main dans la branche (spec §4 et §5.2, en-tête de `jeu/services.py`, imports de `jeu/views.py`). Puis deux corrections, validées par Loïc :
+  - **rejoindre une partie retirée** : `rejoindre_partie` remet la partie dans la liste (`masquee_le = None`) et renvoie maintenant `(partie, etat)` avec `REJOINT`, `DEJA_INSCRIT` ou `REVENU`. Message : « L'enquête est revenue dans vos dossiers. »
+  - **accusation (D-002)** : `tous_elimines(partie)` ne compte que les joueurs qui n'ont pas retiré la partie. Elle sert à l'accusation et au retrait : si ceux qui restent se sont tous trompés, la partie passe « perdue ».
+  - 4 tests de plus dans `jeu/test_retirer.py` (14 au total).
