@@ -24,6 +24,17 @@ def appel(type_, cout, succes=True, modele="openai/gpt-6-luna"):
     AppelIA.objects.create(type=type_, modele=modele, cout_usd=Decimal(cout), succes=succes)
 
 
+@pytest.fixture(autouse=True)
+def sans_reseau(settings):
+    """La page /tarifs/ demande le taux du jour : ici, jamais d'appel réseau.
+
+    URL vide → taux de secours des réglages, fixé à 1 € = 2 $ comme TAUX.
+    """
+    settings.TAUX_CHANGE_URL = ""
+    settings.TAUX_USD_POUR_1_EUR = TAUX
+    settings.TAUX_DATE = "2026-12-24"
+
+
 @pytest.fixture
 def paliers():
     Palier.objects.all().delete()
@@ -107,6 +118,40 @@ def test_page_tarifs_dit_que_rien_n_est_vendu(client, paliers):
     assert "Prix indicatif" in contenu
     assert "rien n'est vendu" in contenu
     assert "c'est gratuit" in contenu
+
+
+def test_page_tarifs_affiche_le_cout_ia_mesure(client, paliers):
+    # Taux 1 € = 2 $ : G = 0,02 $ = 0,01 €, Q = 0,002 $ = 0,001 €.
+    appel(AppelIA.Type.GENERATION, "0.02")
+    appel(AppelIA.Type.INTERROGATOIRE, "0.002")
+    contenu = client.get(reverse("pages:tarifs")).content.decode()
+    assert "Coût IA mesuré" in contenu
+    # Free : 0,01 + 20 × 0,001 = 0,03 € l'enquête, × 3 enquêtes = 0,09 € par mois.
+    assert "une enquête ≈ 0,0300 €" in contenu
+    assert "un mois au maximum ≈ 0,0900 €" in contenu
+    # Pro : 0,01 + 40 × 0,001 = 0,05 € l'enquête, × 30 enquêtes = 1,50 € par mois.
+    assert "une enquête ≈ 0,0500 €" in contenu
+    assert "un mois au maximum ≈ 1,5000 €" in contenu
+    # Encadré du calcul : moyennes, nombre d'appels, taux.
+    assert "0,0100 €</strong> en moyenne (1 enquête mesurée)" in contenu
+    assert "0,0010 €</strong> en moyenne (1 question mesurée)" in contenu
+    assert "taux de secours" in contenu
+    assert "tarifs__cout-absent" not in contenu
+    assert "marge" not in contenu.lower()  # la marge reste dans le rapport
+
+
+def test_page_tarifs_sans_vrais_appels(client, paliers):
+    contenu = client.get(reverse("pages:tarifs")).content.decode()
+    assert contenu.count("tarifs__cout-absent") == 2  # une fois par palier
+    assert "n'est pas encore mesuré" in contenu
+    assert "0,0000 €" not in contenu  # jamais un faux 0 €
+
+
+def test_page_tarifs_ignore_le_faux_fournisseur(client, paliers):
+    appel(AppelIA.Type.GENERATION, "0", modele="faux/openai/gpt-6-luna")
+    appel(AppelIA.Type.INTERROGATOIRE, "0", modele="faux/openai/gpt-6-luna")
+    contenu = client.get(reverse("pages:tarifs")).content.decode()
+    assert contenu.count("tarifs__cout-absent") == 2
 
 
 def test_lien_tarifs_dans_l_entete(client):

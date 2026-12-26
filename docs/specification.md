@@ -187,7 +187,7 @@ Rôle administrateur = `user.is_staff`.
 | Méthode | URL | name | Template | Remarque |
 |---|---|---|---|---|
 | GET | `/` | `pages:accueil` | `pages/accueil.html` | Landing page |
-| GET | `/tarifs/` | `pages:tarifs` | `pages/tarifs.html` | Paliers depuis la base (contexte : `paliers`) ✅ |
+| GET | `/tarifs/` | `pages:tarifs` | `pages/tarifs.html` | Paliers depuis la base. Contexte : `paliers` (chacun porte `cout_ia` = sa ligne de `gestion.pricing`, ou `None` tant que le coût n'est pas mesuré), `pricing` (`gestion.pricing.Pricing`), `taux` (`gestion.taux.taux_du_jour()`) ✅ (coût IA mesuré : LB-010) |
 | GET | `/legal/` | `pages:legal` | `pages/legal.html` | Mentions, confidentialité, transparence IA |
 | GET/POST | `/comptes/inscription/` | `comptes:inscription` | `comptes/inscription.html` | |
 | GET/POST | `/comptes/connexion/` | `comptes:connexion` | `comptes/connexion.html` | `LoginView` |
@@ -486,7 +486,9 @@ Calcul automatisé : `python manage.py calcul_pricing` (`gestion/pricing.py`) li
 - Free : N parties/mois offertes → coût par utilisateur gratuit
 - Pro : prix mensuel P → marge = P − coût d'un usage Pro maximal
 
-Le calcul détaillé va dans le rapport.
+La page `/tarifs/` montre le même calcul (LB-010) : le coût IA mesuré d'une enquête et d'un mois maximal par palier, G, Q, le facteur d'échecs et le taux. Tant qu'il n'y a pas au moins une génération et une question réelles, elle affiche « pas encore mesuré », jamais 0 €. La marge n'est pas affichée sur la page.
+
+Le prix Pro reste fixé à la main dans l'admin (4,99 €, décision du 26/12) : il couvre le coût IA, les joueurs Free, l'hébergement et les améliorations. Le calcul détaillé, avec les **coûts réels** mesurés en production (sortie de `calcul_pricing`), va dans le rapport final.
 
 ---
 

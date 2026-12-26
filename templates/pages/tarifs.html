@@ -4,7 +4,9 @@
   templates/pages/tarifs.html — Les paliers Free / Pro (exigence O6)
   =====================================================================
   Vue : pages.views.tarifs   ·   URL : pages:tarifs (/tarifs/)
-  Contexte : paliers (Palier, du moins cher au plus cher)
+  Contexte : paliers (Palier, du moins cher au plus cher ; chacun porte
+             cout_ia = sa ligne de gestion.pricing, ou None si pas mesuré),
+             pricing (gestion.pricing.Pricing), taux (gestion.taux.taux_du_jour)
 
   Version minimale (backend) : une « chemise » par palier. Les prix et
   quotas viennent de la base : un admin les change sans toucher au code.
@@ -33,6 +35,17 @@
           <li><strong>{{ palier.questions_par_partie }}</strong> questions par enquête</li>
           <li><strong>{{ palier.cartes_par_partie }}</strong> pièces à conviction par enquête</li>
         </ul>
+        {# Coût IA MESURÉ dans le journal des appels (LB-010), même calcul que calcul_pricing. #}
+        {# None tant qu'il n'y a pas eu de vrais appels : on ne montre jamais un faux 0 €. #}
+        <p class="tarifs__cout">
+          <span class="tarifs__cout-titre">Coût IA mesuré</span>
+          {% if palier.cout_ia %}
+            une enquête ≈ {{ palier.cout_ia.cout_partie_eur|floatformat:4 }} € ·
+            un mois au maximum ≈ {{ palier.cout_ia.cout_mois_max_eur|floatformat:4 }} €
+          {% else %}
+            <span class="tarifs__cout-absent">pas encore mesuré</span>
+          {% endif %}
+        </p>
         {% if not palier.prix_mensuel_eur %}
           {% if user.is_authenticated %}
             <a class="btn btn--ambre" href="{% url 'jeu:liste' %}">Mes parties</a>
@@ -46,6 +59,25 @@
       </li>
     {% endfor %}
   </ul>
+
+  {# Encadré « Comment ce prix est calculé » (LB-010) : les chiffres viennent du journal AppelIA. #}
+  <section class="tarifs__calcul" aria-labelledby="titre-calcul">
+    <h2 id="titre-calcul" class="tarifs__calcul-titre">Comment ce prix est calculé</h2>
+    {% if pricing.donnees_suffisantes %}
+      <p>Les coûts viennent du journal de tous les vrais appels au modèle d'IA :</p>
+      <ul>
+        <li>écrire une enquête : <strong>{{ pricing.cout_moyen_generation_eur|floatformat:4 }} €</strong> en moyenne ({{ pricing.nb_generations }} enquête{{ pricing.nb_generations|pluralize }} mesurée{{ pricing.nb_generations|pluralize }}) ;</li>
+        <li>répondre à une question : <strong>{{ pricing.cout_moyen_question_eur|floatformat:4 }} €</strong> en moyenne ({{ pricing.nb_questions }} question{{ pricing.nb_questions|pluralize }} mesurée{{ pricing.nb_questions|pluralize }}) ;</li>
+        <li>appels ratés qu'il faut quand même payer : coût multiplié par <strong>{{ pricing.facteur_echecs|floatformat:3 }}</strong>.</li>
+      </ul>
+      <p class="machine">une enquête = (écrire l'enquête + questions × une question) × appels ratés</p>
+    {% else %}
+      <p>Le coût de l'IA n'est pas encore mesuré : il le sera à partir des premières vraies parties, avec la formule ci-dessous.</p>
+      <p class="machine">une enquête = (écrire l'enquête + questions × une question) × appels ratés</p>
+    {% endif %}
+    <p>L'IA ne représente qu'une petite partie du prix Pro : il paie aussi les joueurs de la formule Free, l'hébergement du site et les améliorations du jeu.</p>
+    <p class="tarifs__calcul-taux">L'IA est facturée en dollars. Conversion en euros au taux du {{ taux.date_taux }} ({% if taux.source == "bce" %}Banque centrale européenne{% else %}taux de secours{% endif %}) : 1 € = {{ taux.usd_pour_1_eur|floatformat:4 }} $.</p>
+  </section>
 </section>
 {% endblock %}
 
@@ -78,6 +110,33 @@
     margin: 0 0 18px;
     padding-left: 18px;
     line-height: 1.7;
+  }
+  /* Coût IA mesuré, sous les quotas de chaque chemise (LB-010). */
+  .tarifs__cout {
+    margin: 0 0 18px;
+    font-size: 13px;
+    color: var(--encre-douce);
+  }
+  .tarifs__cout-titre {
+    display: block;
+    font-family: var(--police-machine);
+    font-weight: 700;
+    color: var(--encre);
+  }
+  /* Encadré « Comment ce prix est calculé », sur le fond sombre de la page. */
+  .tarifs__calcul {
+    margin: 48px 0 0;
+    padding: 20px 24px;
+    border-left: 3px solid var(--ambre);
+    line-height: 1.6;
+  }
+  .tarifs__calcul-titre {
+    margin: 0 0 10px;
+    font-size: 22px;
+  }
+  .tarifs__calcul-taux {
+    font-size: 13px;
+    color: var(--texte-doux);
   }
 </style>
 {% endblock %}

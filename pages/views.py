@@ -1,6 +1,10 @@
+from decimal import Decimal
+
 from django.shortcuts import render
 
 from comptes.models import Palier
+from gestion.pricing import calculer
+from gestion.taux import taux_du_jour
 
 
 def accueil(request):
@@ -23,5 +27,20 @@ def tarifs(request):
 
     Aucun paiement en ligne pour l'instant : c'est l'administrateur qui change
     le palier d'un joueur (pas de vente à distance, voir docs/fiche-legale.md).
+
+    La page montre aussi le coût IA MESURÉ de chaque palier (LB-010) : le même
+    calcul que `python manage.py calcul_pricing`, lu dans le journal AppelIA.
+    Chaque palier reçoit `cout_ia` (sa ligne du calcul), ou None tant que le
+    journal ne contient pas au moins une génération et une question réelles :
+    la page dit alors « pas encore mesuré » au lieu d'afficher 0 €.
     """
-    return render(request, "pages/tarifs.html", {"paliers": Palier.objects.all()})
+    # Taux du tableau de bord : en cache 6 h, taux de secours si l'API ne
+    # répond pas. La page ne tombe donc jamais à cause du taux de change.
+    taux = taux_du_jour()
+    pricing = calculer(Decimal(str(taux["usd_pour_1_eur"])))
+    lignes = {ligne.nom: ligne for ligne in pricing.paliers}  # nom de palier unique
+    paliers = list(Palier.objects.all())
+    for palier in paliers:
+        palier.cout_ia = lignes.get(palier.nom) if pricing.donnees_suffisantes else None
+    contexte = {"paliers": paliers, "pricing": pricing, "taux": taux}
+    return render(request, "pages/tarifs.html", contexte)
