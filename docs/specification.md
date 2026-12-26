@@ -473,7 +473,11 @@ Dans tous les cas : `AppelIA(succes=False, erreur_type=…)`, la question est re
 
 ### 7.6 Faux fournisseur (`ia/fournisseurs/faux.py`)
 
-Utilisé quand `IA_FOURNISSEUR=faux` (local par défaut, CI, tests). Renvoie des JSON valides prédéfinis (une enquête de démo, des réponses de suspect variées), avec un coût fictif de 0 et des jetons simulés. Permet aussi de renvoyer volontairement un JSON invalide pour les tests.
+Utilisé quand `IA_FOURNISSEUR=faux` (local par défaut, CI, tests). Renvoie des JSON valides, avec un coût fictif de 0 et des jetons simulés. Permet aussi de renvoyer volontairement un JSON invalide pour les tests.
+
+Il ne lit que les messages reçus, comme le vrai modèle (LB-014) :
+- **génération** : la solution vient de la ligne « SOLUTION IMPOSÉE ». Le méfait (vase, saumon, canapé) est choisi d'après les mots du thème. Les 5 suspects ont chacun un rôle, une personnalité, un alibi et un secret. Le savoir des innocents mène au lieu, à l'objet et au coupable. Les 6 cartes ont chacune leur texte ;
+- **interrogatoire** : il lit la fiche du suspect, son stress et la question, devine le sujet de la question (alibi, témoignage, accusation, secret, compliment, autre) et répond avec la fiche. Le coupable n'avoue jamais. Un témoignage donne un indice lié aux éléments cités. La même entrée donne toujours la même sortie.
 
 ---
 
