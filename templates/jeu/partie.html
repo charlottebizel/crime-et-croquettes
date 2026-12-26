@@ -25,7 +25,9 @@
 {% endblock %}
 
 {% block contenu %}
-  <div id="app-partie" data-url-api="{{ url_api }}" data-mode-demo="{{ mode_demo|yesno:'oui,non' }}">
+  {# data-url-liste / data-url-nouvelle : boutons de l'écran de résultat (LB-011). #}
+  <div id="app-partie" data-url-api="{{ url_api }}" data-mode-demo="{{ mode_demo|yesno:'oui,non' }}"
+       data-url-liste="{% url 'jeu:liste' %}" data-url-nouvelle="{% url 'jeu:nouvelle' %}">
     {# Affiché le temps que Vue démarre, puis remplacé par l'écran de jeu. #}
     <p class="chargement machine">Ouverture du dossier…</p>
   </div>

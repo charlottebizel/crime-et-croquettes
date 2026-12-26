@@ -917,6 +917,178 @@
 
 
 /* ---------------------------------------------------------------------
+   Accusation et dénouement (LB-011, décision D-002)
+   --------------------------------------------------------------------- */
+
+/* Joueur éliminé : même forme que le bandeau de démo, en rouge. */
+.bandeau-elimine {
+  margin: 0 0 18px;
+  padding: 10px 14px;
+  border: 1px solid var(--rouge-vif);
+  border-left-width: 4px;
+  border-radius: var(--rayon);
+  background: rgba(184, 51, 43, 0.12);
+  font-size: 14px;
+}
+
+/* Fenêtre « J'accuse… » : une chemise kraft posée sur la page assombrie. */
+.accusation {
+  width: min(460px, calc(100% - 32px));
+  padding: 18px 0 0;  /* place pour le tampon qui dépasse du cadre */
+  overflow: visible;
+  border: none;
+  background: transparent;
+  color: var(--encre);
+}
+.accusation::backdrop {
+  background: rgba(11, 17, 28, 0.8);
+}
+.accusation__cadre {
+  position: relative;
+  padding: 36px 28px 24px;
+  background: var(--dossier);
+  border-radius: 4px 12px 12px 12px;
+  box-shadow: var(--ombre);
+}
+.accusation__tampon {
+  position: absolute;
+  right: 18px;
+  top: -14px;
+}
+.accusation__titre {
+  margin: 0 0 8px;
+  color: var(--encre);
+  font-size: 36px;
+}
+.accusation__avertissement {
+  margin: 0 0 18px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.accusation__champ {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 12px;
+  font-family: var(--police-machine);
+  font-size: 13px;
+}
+.accusation__champ select {
+  padding: 10px;
+  border: 1px solid var(--encre-douce);
+  border-radius: 4px;
+  background: var(--papier);
+  color: var(--encre);
+  font-size: 16px; /* 16 px : pas de zoom automatique sur iPhone */
+}
+.accusation__erreur {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border-left: 4px solid var(--rouge);
+  background: rgba(184, 51, 43, 0.12);
+  font-size: 14px;
+}
+.accusation__boutons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+/* Écran de résultat */
+.resultat {
+  max-width: 920px;
+  margin: 0 auto;
+}
+.resultat__entete {
+  margin-bottom: 40px;
+  text-align: center;
+}
+.resultat__tampon {
+  font-size: 26px;
+}
+.resultat--gagnee .resultat__tampon {
+  border-color: var(--vert-encre);
+  background: var(--vert-encre);
+}
+.resultat__affaire {
+  margin: 18px 0 4px;
+  color: var(--texte-doux);
+}
+.resultat__titre {
+  margin: 0;
+  font-size: clamp(30px, 6vw, 44px);
+}
+.resultat__solution {
+  max-width: 560px;
+  margin: 0 auto 40px;
+  text-align: center;
+}
+.resultat__portrait {
+  width: 120px;
+  margin: 0 auto 12px;
+}
+.resultat__phrase {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.5;
+}
+.resultat__role {
+  margin: 6px 0 0;
+  font-size: 13px;
+}
+/* Sur le kraft, la mention prend l'encre douce (contraste suffisant). */
+.resultat__solution .mention-ia {
+  color: var(--encre-douce);
+}
+.resultat__bloc {
+  margin-bottom: 36px;
+}
+.resultat__preuves {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 20px;
+}
+.resultat__preuve p {
+  margin: 8px 0 0;
+  font-size: 12px;
+}
+.resultat__bilan {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+.resultat__accusations {
+  margin: 0;
+  padding-left: 20px;
+  line-height: 1.8;
+}
+.resultat__juste,
+.resultat__fausse {
+  display: inline-block;
+  min-width: 56px;
+  margin-right: 6px;
+  padding: 0 6px;
+  border-radius: 4px;
+  font-family: var(--police-machine);
+  font-size: 12px;
+  text-align: center;
+}
+.resultat__juste { background: var(--vert-encre); color: #FFFFFF; }
+.resultat__fausse { background: var(--rouge); color: #FFFFFF; }
+.resultat__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+
+/* ---------------------------------------------------------------------
    Téléphone : jauge sous le suspect, colonnes empilées (flex-wrap).
    --------------------------------------------------------------------- */
 @media (max-width: 640px) {

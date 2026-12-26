@@ -12,8 +12,7 @@ Contenu :
   - les vraies parties, lues en base (jeu/lecture.py), pour leurs joueurs ;
   - écriture, via jeu/services.py : poser une question à un suspect (LB-007),
     donner son avis sur une entrée du carnet, faire tourner une case de la
-    fiche, tirer une pièce à conviction (LB-009). L'accusation suivra la
-    même forme.
+    fiche, tirer une pièce à conviction (LB-009), accuser (LB-011).
 
 Format d'erreur commun à toute l'API :
     {"erreur": {"type": "<code court>", "message": "<phrase pour le joueur>"}}
@@ -272,5 +271,52 @@ def tirer_carte(request, pk: int):
             "carte": lecture.carte(resultat.carte),
             "entree": lecture.entree(resultat.entree, None),
             "compteurs": lecture.compteurs(partie),
+        }
+    )
+
+
+def _identifiant(valeur) -> int | None:
+    """Un identifiant envoyé par l'écran : un entier positif, sinon None.
+
+    `True` est un entier pour Python : on le refuse explicitement.
+    """
+    if isinstance(valeur, bool) or not isinstance(valeur, int) or valeur <= 0:
+        return None
+    return valeur
+
+
+@require_POST
+def accuser(request, pk: int):
+    """POST /api/parties/<pk>/accuser/ — désigner le coupable, l'objet et le lieu (spec §5.4).
+
+    Corps : {"suspect": id, "objet": id, "lieu": id}.
+    Réponse : {"correcte": bool, "statut": "gagnee"|"perdue"|"en_cours",
+    "accusation": §6.8, "resultat": §6.9 ou null}. La solution n'est dans
+    `resultat` que si la partie est finie (spec §8). Aucun appel à l'IA.
+    Règle d'une accusation fausse : décision D-002 (joueur éliminé).
+    """
+    partie, erreur = _partie_du_joueur(request, pk)
+    if erreur:
+        return erreur
+
+    corps = _lire_corps(request) or {}
+    ids = [_identifiant(corps.get(cle)) for cle in ("suspect", "objet", "lieu")]
+    if None in ids:
+        return reponse_erreur(
+            "saisie", "Choisissez un suspect, un objet et un lieu avant d'accuser.", 400
+        )
+
+    try:
+        faite = services.accuser(partie, request.user, *ids)
+    except services.ErreurJeu as refus:
+        return _refus(refus)
+
+    partie.refresh_from_db(fields=["statut", "terminee_le"])
+    return JsonResponse(
+        {
+            "correcte": faite.correcte,
+            "statut": partie.statut,
+            "accusation": lecture.accusation(partie, request.user),
+            "resultat": lecture.resultat(partie),
         }
     )

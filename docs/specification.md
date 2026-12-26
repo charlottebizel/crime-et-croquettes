@@ -174,7 +174,7 @@ Rôle administrateur = `user.is_staff`.
 4. **Interroger** un suspect : vérification du quota `questions_par_partie` → appel IA (§7.2) → validation → enregistrement du `Message` question, du `Message` réponse, mise à jour de `EtatSuspect.stress`, création des `EntreeCarnet`, incrément de `questions_posees`.
 5. **Tirer une carte** : la prochaine `CartePreuve` par `ordre` non encore tirée → `CarteTiree` + `EntreeCarnet` de type `preuve`. **Pas d'appel IA.**
 6. **Annoter** une entrée du carnet, **barrer/valider** une case de fiche : pas d'appel IA.
-7. **Accuser** : comparaison avec la solution en base. Bonne réponse → `gagnee`. Mauvaise → **[À valider ensemble]** partie perdue pour ce joueur, ou pénalité et possibilité de réessayer.
+7. **Accuser** : comparaison avec la solution en base. Bonne réponse → `gagnee`. Mauvaise → **ce joueur est éliminé** (il ne peut plus accuser, il garde l'accès à la partie) ; quand tous les joueurs se sont trompés → `perdue` (décision D-002). Pas d'appel IA.
 
 ---
 
@@ -232,7 +232,7 @@ Toutes les adresses se construisent à partir de **l'adresse de la partie** `P` 
 | POST | `P` `cartes/tirer/` | `{}` | `{"carte": {code, titre, texte, etiquette}, "entree": §6.4, "compteurs": §6.6}` | réel ✅ (LB-009, `jeu.services.tirer_carte` : prochaine carte par `ordre`, plafond `cartes_par_partie` de l'hôte → 403 `quota`, partie terminée → 403 `interdit`) ; démo → 405 |
 | POST | `P` `carnet/<eid>/avis/` | `{"avis": "fiable"\|"douteux"\|"faux"\|"", "note"?: "…"}` | `{"entree": §6.4 à jour}` | réel ✅ (`jeu.services.donner_avis` ; `note` absente = note inchangée) ; démo → 405 |
 | POST | `P` `fiche/<cid>/` | `{}` | `{"case": {id, nom, etat}}` (l'état tourne : inconnu → barre → valide → inconnu) | réel ✅ (`jeu.services.tourner_case`, seulement les cases du joueur connecté) ; démo → 405 |
-| POST | `P` `accuser/` | `{"suspect": id, "objet": id, "lieu": id}` | `{"correcte": bool, "statut": "gagnee"\|"perdue"\|"en_cours"}` (+ la solution seulement si la partie est finie) | à faire, écran Vue à faire |
+| POST | `P` `accuser/` | `{"suspect": id, "objet": id, "lieu": id}` | `{"correcte": bool, "statut": "gagnee"\|"perdue"\|"en_cours", "accusation": §6.8, "resultat": §6.9 ou null}` (la solution n'est dans `resultat` que si la partie est finie) | réel ✅ (LB-011, `jeu.services.accuser`, règle D-002 ; ids manquants ou d'une autre enquête → 400 `saisie`, partie terminée ou joueur éliminé → 403 `interdit`) ; démo → 405 |
 
 Règles communes :
 - **Accès** : les vraies parties exigent la connexion et la participation (`get_object_or_404(Partie, pk=pk, participations__joueur=request.user)`, §8). La démo est publique, en lecture seule (POST → 405).
@@ -274,6 +274,8 @@ Les noms ci-dessous sont **le contrat**. Pour les écrans de jeu (Vue), ce sont 
 | `compteurs` | dict (6.6) |
 | `joueurs` | liste des pseudos de la partie |
 | `inspecteur` | dict `apparence` de l'avatar du joueur (fixe pour l'instant) |
+| `accusation` | dict (6.8) : ce que le joueur connecté peut faire, et les choix du formulaire. Absent en démo. |
+| `resultat` | dict (6.9) quand la partie est finie, sinon `null`. Absent en démo. |
 
 ### 6.2 Dict suspect
 
@@ -338,6 +340,29 @@ Calculé par `gestion/statistiques.py` à partir du journal `ia.AppelIA`. Montan
 | `derniers_appels` | 20 derniers appels `{id, date, pseudo, type, modele, jetons_entree, jetons_sortie, cout_usd, duree_ms, succes, erreur}` — **jamais** `erreur_detail` (réservé à l'admin Django) |
 
 `cout_moyen_generation` et `cout_moyen_question` servent au calcul du pricing (§10).
+
+### 6.8 Accusation (joueur connecté, D-002)
+
+```python
+{ "peut_accuser": True,          # partie en cours et joueur pas éliminé
+  "eliminee": False,             # ce joueur a déjà accusé à tort
+  "choix": { "suspects": [{"id": 3, "nom": "Duchesse"}, ...],
+             "objets":   [{"id": 8, "nom": "Pelote de laine"}, ...],
+             "lieux":    [{"id": 13, "nom": "Cuisine"}, ...] } }
+```
+
+### 6.9 Résultat (seulement quand la partie est finie)
+
+```python
+{ "statut": "gagnee",                                   # ou "perdue"
+  "solution": { "suspect": {"id", "nom", "role", "apparence"},
+                "objet": "Boîte en carton", "lieu": "Cuisine" },
+  "trouve_par": "moustache",                            # None si perdue
+  "preuves": [ {code, titre, texte, etiquette, "tiree": bool}, ... ],  # cartes qui prouvaient la solution
+  "accusations": [ {"joueur", "suspect", "objet", "lieu", "correcte"}, ... ],
+  "bilan": { "questions_posees": 12, "cartes_tirees": 4, "accusations": 1 } }
+```
+Tant que la partie est en cours, `resultat` vaut `null`, même pour un joueur éliminé (§8).
 
 ---
 

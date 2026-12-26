@@ -200,6 +200,8 @@ def etat_partie(partie, joueur) -> dict:
             for p in partie.participations.select_related("joueur__profil").order_by("cree_le")
         ],
         "inspecteur": demo.INSPECTEUR,
+        "accusation": accusation(partie, joueur),  # §6.8 (LB-011)
+        "resultat": resultat(partie),  # §6.9 : None tant que la partie est en cours
         "mode_demo": False,
     }
 
@@ -239,4 +241,84 @@ def interrogatoire(partie, suspect) -> dict:
     return {
         "suspect": _suspect(etat, _suspects_interroges(partie)),
         "echanges": [message(m, avec_carnet) for m in messages],
+    }
+
+
+# --- Accusation et résultat (spec §6.8 et §6.9 ; décision D-002 ; LB-011) -------
+
+
+def accusation(partie, joueur) -> dict:
+    """Spec §6.8 : ce que le joueur connecté peut faire, et les choix du formulaire.
+
+    `choix` liste les suspects, objets et lieux de l'enquête (id + nom) :
+    la fiche de déduction ne donne que les cases, pas les éléments.
+    """
+    enquete = partie.enquete
+    return {
+        "peut_accuser": services.peut_accuser(partie, joueur),
+        "eliminee": services.est_elimine(partie, joueur),
+        "choix": {
+            "suspects": [{"id": s.pk, "nom": s.nom} for s in enquete.suspects.all()],
+            "objets": [{"id": o.pk, "nom": o.nom} for o in enquete.objets.all()],
+            "lieux": [{"id": lieu.pk, "nom": lieu.nom} for lieu in enquete.lieux.all()],
+        },
+    }
+
+
+def resultat(partie) -> dict | None:
+    """Spec §6.9 : le dénouement, SEULEMENT quand la partie est finie (sinon None).
+
+    Règle d'or (spec §8) : tant que la partie est en cours, la solution ne sort
+    pas d'ici, même pour un joueur éliminé.
+    """
+    if partie.statut == partie.Statut.EN_COURS:
+        return None
+    enquete = partie.enquete
+    coupable = enquete.coupable
+    accusations = list(
+        partie.accusations.select_related("joueur__profil", "suspect", "objet", "lieu")
+    )
+    gagnante = next((a for a in accusations if a.correcte), None)
+
+    # Les cartes qui prouvaient un élément de la solution, tirées ou non.
+    tirees = set(partie.cartes_tirees.values_list("carte_id", flat=True))
+    preuves = [
+        {**carte(c), "tiree": c.pk in tirees}
+        for c in enquete.cartes.select_related("suspect", "objet", "lieu")
+        if (c.suspect_id and c.suspect_id == enquete.coupable_id)
+        or (c.objet_id and c.objet_id == enquete.objet_crime_id)
+        or (c.lieu_id and c.lieu_id == enquete.lieu_crime_id)
+    ]
+
+    return {
+        "statut": partie.statut,
+        "solution": {
+            "suspect": {
+                "id": coupable.pk,
+                "nom": coupable.nom,
+                "role": coupable.role,
+                "apparence": coupable.apparence,
+            }
+            if coupable
+            else None,
+            "objet": enquete.objet_crime.nom if enquete.objet_crime else "",
+            "lieu": enquete.lieu_crime.nom if enquete.lieu_crime else "",
+        },
+        "trouve_par": pseudo(gagnante.joueur) if gagnante else None,
+        "preuves": preuves,
+        "accusations": [
+            {
+                "joueur": pseudo(a.joueur),
+                "suspect": a.suspect.nom,
+                "objet": a.objet.nom,
+                "lieu": a.lieu.nom,
+                "correcte": a.correcte,
+            }
+            for a in accusations
+        ],
+        "bilan": {
+            "questions_posees": partie.questions_posees,
+            "cartes_tirees": len(tirees),
+            "accusations": len(accusations),
+        },
     }
