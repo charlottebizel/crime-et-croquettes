@@ -229,7 +229,7 @@ Toutes les adresses se construisent à partir de **l'adresse de la partie** `P` 
 | GET | `P` | — | état de la partie : clés du §6.1 **sauf** `suspect_courant` et `echanges`, plus `mode_demo` | démo ✅, réel ✅ (`jeu/lecture.py`) |
 | GET | `P` `suspects/<sid>/` | — | `{"suspect": §6.2, "echanges": [§6.3…]}` | démo ✅, réel ✅ |
 | POST | `P` `suspects/<sid>/question/` | `{"question": "…"}` (1 à 300 caractères) | `{"echange": [question §6.3, réponse §6.3], "suspect": §6.2 à jour, "nouvelles_entrees": [§6.4…], "compteurs": §6.6}` | réel ✅ (LB-007, appelle `jeu.services.interroger_suspect`) ; démo → 405 |
-| POST | `P` `cartes/tirer/` | `{}` | `{"carte": {code, titre, texte, etiquette}, "entree": §6.4, "compteurs": §6.6}` | à faire |
+| POST | `P` `cartes/tirer/` | `{}` | `{"carte": {code, titre, texte, etiquette}, "entree": §6.4, "compteurs": §6.6}` | réel ✅ (LB-009, `jeu.services.tirer_carte` : prochaine carte par `ordre`, plafond `cartes_par_partie` de l'hôte → 403 `quota`, partie terminée → 403 `interdit`) ; démo → 405 |
 | POST | `P` `carnet/<eid>/avis/` | `{"avis": "fiable"\|"douteux"\|"faux"\|"", "note"?: "…"}` | `{"entree": §6.4 à jour}` | réel ✅ (`jeu.services.donner_avis` ; `note` absente = note inchangée) ; démo → 405 |
 | POST | `P` `fiche/<cid>/` | `{}` | `{"case": {id, nom, etat}}` (l'état tourne : inconnu → barre → valide → inconnu) | réel ✅ (`jeu.services.tourner_case`, seulement les cases du joueur connecté) ; démo → 405 |
 | POST | `P` `accuser/` | `{"suspect": id, "objet": id, "lieu": id}` | `{"correcte": bool, "statut": "gagnee"\|"perdue"\|"en_cours"}` (+ la solution seulement si la partie est finie) | à faire, écran Vue à faire |

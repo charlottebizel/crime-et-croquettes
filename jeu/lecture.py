@@ -14,7 +14,7 @@ connaissances et le secret des suspects ne sortent JAMAIS d'ici.
 
 from django.db.models import Prefetch
 
-from . import demo
+from . import demo, services
 from .models import (
     AvisCarnet,
     CaseFiche,
@@ -113,7 +113,7 @@ def compteurs(partie) -> dict:
     """Spec §6.6. Les plafonds viennent du palier de l'hôte (exigence O4)."""
     palier = partie.hote.profil.palier
     questions_max = palier.questions_par_partie
-    cartes_max = min(palier.cartes_par_partie, partie.enquete.cartes.count())
+    cartes_max = services.cartes_max(partie)  # même règle que le serveur (LB-009)
     cartes_tirees = partie.cartes_tirees.count()
     en_cours = partie.statut == partie.Statut.EN_COURS
     return {

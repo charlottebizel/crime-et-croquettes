@@ -9,8 +9,10 @@ Pour l'instant :
     l'IA, puis lancement (spec §4, étapes 1 et 2), avec le quota
     `parties_par_mois` du palier vérifié AVANT l'appel ;
   - donner un avis et une note sur une entrée du carnet (spec §4, étape 6) ;
-  - faire tourner une case de la fiche (inconnu → barré → validé → inconnu).
-Ces deux dernières actions n'appellent jamais l'IA : elles ne coûtent rien.
+  - faire tourner une case de la fiche (inconnu → barré → validé → inconnu) ;
+  - tirer une pièce à conviction (spec §4, étape 5), avec le plafond
+    `cartes_par_partie` du palier de l'hôte (LB-009).
+Ces trois dernières actions n'appellent jamais l'IA : elles ne coûtent rien.
 
 Les refus (saisie, partie terminée, quota) lèvent une ErreurJeu : la vue
 API la traduit en réponse JSON (type + message pour le joueur, spec §5.4).
@@ -31,6 +33,7 @@ from ia.erreurs import ErreurIA
 from .models import (
     AvisCarnet,
     CartePreuve,
+    CarteTiree,
     CaseFiche,
     Enquete,
     EntreeCarnet,
@@ -243,6 +246,78 @@ def tourner_case(case) -> CaseFiche:
     case.etat = ETAT_SUIVANT.get(case.etat, CaseFiche.Etat.INCONNU)
     case.save(update_fields=["etat"])
     return case
+
+
+# --- Tirer une pièce à conviction (spec §4, étape 5 ; LB-009) -------------------
+
+
+def cartes_max(partie) -> int:
+    """Nombre de cartes qu'on peut tirer dans la partie (spec §6.6).
+
+    Plafond du palier de l'HÔTE (exigence O4), sans dépasser le nombre de
+    cartes que contient l'enquête. Seule règle du plafond : lecture.compteurs
+    l'utilise aussi, pour que l'écran et le serveur disent toujours la même chose.
+    """
+    return min(partie.hote.profil.palier.cartes_par_partie, partie.enquete.cartes.count())
+
+
+@dataclass
+class ResultatCarte:
+    carte: CartePreuve
+    entree: EntreeCarnet
+
+
+def tirer_carte(partie, joueur) -> ResultatCarte:
+    """Tire la prochaine pièce à conviction de la partie et l'ajoute au carnet.
+
+    Le paquet est commun à la partie : n'importe quel participant tire la
+    prochaine carte par `ordre` qui n'a pas encore été tirée. On enregistre
+    une CarteTiree (qui a tiré, quand) et une EntreeCarnet de type « preuve »,
+    reliée aux mêmes suspect, objet ou lieu que la carte. Aucun appel à l'IA.
+
+    La vue doit déjà avoir vérifié que `joueur` participe à `partie`.
+    """
+    with transaction.atomic():
+        # Verrou sur la ligne de la partie jusqu'à la fin de la transaction :
+        # si deux joueurs cliquent en même temps, le second attend que le
+        # premier ait fini, puis voit sa carte comme déjà tirée. Sans ce
+        # verrou, les deux pourraient choisir la même carte.
+        partie = (
+            Partie.objects.select_for_update()
+            .select_related("enquete", "hote__profil__palier")
+            .get(pk=partie.pk)
+        )
+        _partie_en_cours(partie)
+
+        maximum = cartes_max(partie)
+        deja_tirees = list(partie.cartes_tirees.values_list("carte_id", flat=True))
+        if len(deja_tirees) >= maximum:
+            raise QuotaAtteint(
+                f"Les {maximum} pièces à conviction autorisées pour cette enquête "
+                "ont déjà été tirées. "
+                "Relisez le carnet et désignez le coupable !"
+            )
+
+        # Prochaine carte non tirée (CartePreuve est triée par `ordre`).
+        carte = (
+            partie.enquete.cartes.exclude(pk__in=deja_tirees)
+            .select_related("suspect", "objet", "lieu")
+            .first()
+        )
+        CarteTiree.objects.create(partie=partie, carte=carte, tiree_par=joueur)
+        entree = EntreeCarnet.objects.create(
+            partie=partie, type=EntreeCarnet.Type.PREUVE, carte=carte, texte=carte.texte
+        )
+        # Une carte pointe vers un suspect, un objet ou un lieu (ou plusieurs) :
+        # l'entrée du carnet porte les mêmes liens, comme dans charger_demo.
+        if carte.suspect:
+            entree.liens_suspects.add(carte.suspect)
+        if carte.objet:
+            entree.liens_objets.add(carte.objet)
+        if carte.lieu:
+            entree.liens_lieux.add(carte.lieu)
+
+    return ResultatCarte(carte=carte, entree=entree)
 
 
 # --- Créer une partie (spec §4, étapes 1 et 2) ---------------------------------
