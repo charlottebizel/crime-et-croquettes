@@ -85,7 +85,8 @@ def _partie_du_joueur(request, pk):
         )
     partie = (
         Partie.objects.select_related("enquete", "hote__profil__palier")
-        .filter(pk=pk, participations__joueur=request.user)
+        # Même participation : le joueur y est ET ne l'a pas retirée de sa liste (LB-015).
+        .filter(pk=pk, participations__joueur=request.user, participations__masquee_le__isnull=True)
         .first()
     )
     if partie is None:

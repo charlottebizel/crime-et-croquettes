@@ -114,7 +114,7 @@ Rôle administrateur = `user.is_staff`.
 - `questions_posees` PositiveIntegerField (compteur partagé)
 - `terminee_le` DateTimeField null
 
-**Participation** : `partie` FK, `joueur` FK User, `role` (`hote|joueur`) — `unique_together (partie, joueur)`.
+**Participation** : `partie` FK, `joueur` FK User, `role` (`hote|joueur`), `masquee_le` (date, NULL par défaut : « Retirer de ma liste », LB-015) — `unique_together (partie, joueur)`.
 
 **EtatSuspect** : `partie` FK, `suspect` FK, `stress` (0–100) — `unique_together (partie, suspect)`. Créé au lancement de la partie avec `stress_initial`.
 
@@ -174,6 +174,7 @@ Rôle administrateur = `user.is_staff`.
 4. **Interroger** un suspect : vérification du quota `questions_par_partie` → appel IA (§7.2) → validation → enregistrement du `Message` question, du `Message` réponse, mise à jour de `EtatSuspect.stress`, création des `EntreeCarnet`, incrément de `questions_posees`.
 5. **Tirer une carte** : la prochaine `CartePreuve` par `ordre` non encore tirée → `CarteTiree` + `EntreeCarnet` de type `preuve`. **Pas d'appel IA.**
 6. **Annoter** une entrée du carnet, **barrer/valider** une case de fiche : pas d'appel IA.
+6 bis. **Retirer de ma liste** (LB-015) : `Participation.masquee_le` = maintenant. **Rien n'est effacé** : le quota `parties_par_mois` compte les parties créées et ne doit pas être rendu ; le journal `AppelIA` reste complet ; les autres enquêteurs continuent. Une partie masquée n'apparaît plus dans « Mes parties » et répond 404 à ce joueur (page et API). Une partie en cours exige la confirmation `confirmer=1`. Retaper le code d'invitation remet la partie dans la liste. Pour la règle D-002, seuls comptent les joueurs qui ne l'ont pas retirée : si ceux qui restent se sont tous trompés, la partie passe `perdue` (à l'accusation comme au retrait).
 7. **Accuser** : comparaison avec la solution en base. Bonne réponse → `gagnee`. Mauvaise → **ce joueur est éliminé** (il ne peut plus accuser, il garde l'accès à la partie) ; quand tous les joueurs se sont trompés → `perdue` (décision D-002). Pas d'appel IA.
 
 ---
@@ -200,9 +201,10 @@ Rôle administrateur = `user.is_staff`.
 | Méthode | URL | name | Réponse |
 |---|---|---|---|
 | GET | `/parties/demo/` | `jeu:partie_demo` | Coquille `jeu/partie.html`, API `/api/parties/demo/`, mode démo. **Publique.** |
-| GET | `/parties/` | `jeu:liste` | `jeu/liste.html` : les parties du joueur, lien « Reprendre l'enquête », formulaire « Rejoindre une enquête », phrase d'invitation avec le code pour l'hôte d'une partie en cours (contexte : `participations`, `form_rejoindre`, `joueurs_max`) ✅ |
+| GET | `/parties/` | `jeu:liste` | `jeu/liste.html` : les parties du joueur (sauf celles qu'il a retirées), lien « Reprendre l'enquête », bouton « Retirer de ma liste », formulaire « Rejoindre une enquête », phrase d'invitation avec le code pour l'hôte d'une partie en cours (contexte : `participations`, `form_rejoindre`, `joueurs_max`) ✅ |
 | GET/POST | `/parties/nouvelle/` | `jeu:nouvelle` | `jeu/nouvelle.html` (contexte : `form`, `parties_restantes`, `parties_max`) ; POST → `jeu.services.creer_partie` puis redirection vers la partie ✅ |
 | POST | `/parties/rejoindre/` | `jeu:rejoindre` | champ `code` (minuscules, espaces et tirets acceptés) → redirection vers la partie ; refus (code inconnu, partie terminée ou complète) → `jeu/liste.html` avec l'erreur et la saisie conservée ✅ (LB-012) |
+| POST | `/parties/<int:pk>/retirer/` | `jeu:retirer` | champ `confirmer` (`1`, obligatoire si la partie est en cours) → `jeu.services.retirer_partie`, redirection vers « Mes parties » avec un message. Partie absente de ses dossiers → 404, GET → 405 ✅ (LB-015) |
 | GET | `/parties/<int:pk>/` | `jeu:partie` | Coquille `jeu/partie.html` avec `url_api` = `/api/parties/<pk>/`, `mode_demo` = False (paramètre optionnel `?suspect=<id>`, lu par Vue). Crée la fiche du joueur si elle manque (`jeu.services.assurer_fiche`) ✅ |
 
 Contexte de la coquille `jeu/partie.html` : `titre_page`, `url_api`, `mode_demo`. La vue est décorée par `@ensure_csrf_cookie` (Vue renvoie ce cookie dans `X-CSRFToken`).

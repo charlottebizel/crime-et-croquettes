@@ -219,6 +219,11 @@ class Participation(models.Model):
     )
     role = models.CharField(max_length=6, choices=Role.choices, default=Role.JOUEUR)
     cree_le = models.DateTimeField(auto_now_add=True)
+    # « Retirer de ma liste » (LB-015) : la partie n'est PAS effacée. Elle
+    # disparaît seulement pour ce joueur. Le quota mensuel (qui compte les
+    # parties créées) et le journal des coûts IA restent donc justes, et les
+    # autres enquêteurs continuent de jouer. NULL = visible dans « Mes parties ».
+    masquee_le = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         unique_together = [("partie", "joueur")]

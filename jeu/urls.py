@@ -7,6 +7,7 @@ Noms à utiliser dans les templates :
     {% url 'jeu:rejoindre' %}         → /parties/rejoindre/ (POST : code d'invitation)
     {% url 'jeu:partie_demo' %}       → /parties/demo/     (démo publique)
     {% url 'jeu:partie' partie.pk %}  → /parties/<pk>/     (une vraie partie)
+    {% url 'jeu:retirer' partie.pk %} → /parties/<pk>/retirer/ (POST : retirer de ma liste)
 
 L'API JSON lue par l'écran Vue est dans jeu/api_urls.py.
 """
@@ -23,4 +24,5 @@ urlpatterns = [
     path("nouvelle/", views.nouvelle, name="nouvelle"),
     path("rejoindre/", views.rejoindre, name="rejoindre"),
     path("<int:pk>/", views.partie, name="partie"),
+    path("<int:pk>/retirer/", views.retirer, name="retirer"),
 ]
