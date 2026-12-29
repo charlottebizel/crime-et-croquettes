@@ -4,7 +4,7 @@ titre: Endpoints avis du carnet et case de fiche
 statut: en cours
 branche: revue-03/carnet-fiche
 créé: 2026-12-12
-mis-à-jour: 2026-12-12
+mis-à-jour: 2026-12-29
 ---
 ## Contexte
 
@@ -20,3 +20,4 @@ L'écran Vue de Loïc appelait déjà `carnet/<id>/avis/` et `fiche/<id>/` (spec
 ## Journal du ticket
 
 - 2026-12-12 : créé ; code et tests faits, Ruff/check/pytest verts ; PR #29 ouverte, relecture demandée à Loïc.
+- 2026-12-29 : PR fusionnée le 12/12 ; reste la vérification à la main ci-dessus.

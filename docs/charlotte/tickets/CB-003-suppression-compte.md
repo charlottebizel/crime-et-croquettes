@@ -4,7 +4,7 @@ titre: Supprimer mon compte (O7, issue #25)
 statut: en cours
 branche: revue-03/suppression-compte
 créé: 2026-12-12
-mis-à-jour: 2026-12-12
+mis-à-jour: 2026-12-29
 ---
 ## Contexte
 
@@ -20,3 +20,4 @@ Droit à l'effacement (RGPD) promis par la page légale. Part de la branche page
 ## Journal du ticket
 
 - 2026-12-12 : créé ; code et tests faits, Ruff/check/pytest verts ; PR #28 ouverte, relecture demandée à Loïc.
+- 2026-12-29 : PR fusionnée le 12/12 ; reste la vérification à la main ci-dessus.
