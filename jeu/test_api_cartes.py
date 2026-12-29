@@ -64,6 +64,28 @@ def test_tirer_renvoie_carte_entree_et_compteurs(client_connecte, partie):
     assert donnees["compteurs"]["peut_tirer_carte"] is True
 
 
+def test_le_verrou_ne_porte_que_sur_la_partie(client_connecte, partie, monkeypatch):
+    """Régression : erreur 500 en production à chaque tirage (PostgreSQL).
+
+    Le tirage verrouille la partie (select_for_update) et y joint le profil de
+    l'hôte par un LEFT OUTER JOIN. PostgreSQL refuse « FOR UPDATE » sur le côté
+    nullable d'une jointure externe : le verrou doit viser la partie seule
+    (of=("self",)). SQLite ignore le verrou, d'où ce test sur l'appel lui-même.
+    """
+    from django.db.models.query import QuerySet
+
+    appels = []
+    original = QuerySet.select_for_update
+
+    def espion(self, *args, **kwargs):
+        appels.append(kwargs.get("of", ()))
+        return original(self, *args, **kwargs)
+
+    monkeypatch.setattr(QuerySet, "select_for_update", espion)
+    assert tirer(client_connecte, partie).status_code == 200
+    assert appels == [("self",)]
+
+
 def test_les_cartes_sortent_dans_l_ordre(client_connecte, partie):
     codes = [tirer(client_connecte, partie).json()["carte"]["code"] for _ in range(3)]
     assert codes == ["A1", "A2", "A3"]
