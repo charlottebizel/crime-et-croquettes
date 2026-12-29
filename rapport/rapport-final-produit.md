@@ -158,28 +158,47 @@ La page `/tarifs/` affiche le même calcul, en direct, depuis le journal.
 
 #### 5.3 Les chiffres
 
-**Estimation (avant mesure).** Elle part des prix du modèle `openai/gpt-6-luna` (0,10 $ par million de jetons envoyés, 0,50 $ par million reçus) et de la taille estimée des appels. Taux : 1 € ≈ 1,15 $.
+**Estimation (avant mesure).** Elle part des prix du modèle `openai/gpt-6-luna` (0,10 $ par million de jetons envoyés, 0,50 $ par million reçus) et de la taille estimée des appels. Taux : 1 € ≈ 1,15 $. Elle est comparée à la mesure dans le tableau ci-dessous.
+
+**Mesure (production, 29/12/2026).** Sortie de `python manage.py calcul_pricing`, lancée sur la base de production :
+
+    Taux : 1 € = 1.0677 $
+    G (génération, 2 appels) : 0.0016 €
+    Q (question, 6 appels) : 0.0002 €
+    Facteur d'échecs (coût total / coût réussi) : 1.483
+
+    | Palier | Prix/mois | Parties/mois | Questions/partie | Partie type | Mois maximal | Marge |
+    |---|---|---|---|---|---|---|
+    | Free | 0.00 € | 3 | 20 | 0.0071 € | 0.0212 € | -0.0212 € |
+    | Pro | 4.99 € | 30 | 40 | 0.0118 € | 0.3532 € | 4.6368 € |
+
+La page `/tarifs/` affiche le même calcul (capture du §5.1).
 
 | | Une question | Une enquête écrite | 1 partie Free (20 questions) | 1 partie Pro (40 questions) | 1 mois Pro au maximum (30 parties) |
 | --- | --- | --- | --- | --- | --- |
-| Estimation | ≈ 0,00035 $ | 0,0017 à 0,0032 $ | ≈ 0,008 à 0,009 € | ≈ 0,014 à 0,015 € | **≈ 0,41 à 0,45 €** |
+| Estimation | ≈ 0,00035 $ (≈ 0,0003 €) | 0,0017 à 0,0032 $ (≈ 0,0015 à 0,0028 €) | ≈ 0,008 à 0,009 € | ≈ 0,014 à 0,015 € | ≈ 0,41 à 0,45 € |
+| Mesure | ≈ 0,0002 € | ≈ 0,0016 € | ≈ 0,0071 € | ≈ 0,0118 € | **≈ 0,35 €** |
 
-> **[À COMPLÉTER : coûts réels.]** Après les premières vraies parties en production : coller ici la sortie de `python manage.py calcul_pricing` (G, Q, facteur d'échecs, nombre d'appels mesurés, tableau par palier), la capture de `/tarifs/` avec les coûts mesurés, et le total consommé sur le budget de 1 €. Comparer avec l'estimation ci-dessus et expliquer l'écart.
+**Budget consommé.** Les 8 appels réussis ont coûté environ 2 × 0,0016 + 6 × 0,0002 ≈ 0,0044 €, soit ≈ 0,0065 € avec les appels ratés (× 1,483) : **moins de 1 % du budget de 1 €**. Ce total est calculé à partir des moyennes arrondies de la commande ; le chiffre exact est dans le tableau des coûts de l'administrateur.
 
-**Pourquoi le coût réel sera sans doute un peu plus haut que l'estimation :** chaque question renvoie les 10 derniers échanges avec le suspect, donc les dernières questions d'une partie envoient plus de texte ; une réponse invalide suivie d'un second essai se paie deux fois ; le taux de change varie.
+**L'écart avec l'estimation.** Le coût mesuré est **plus bas** que l'estimation, alors qu'il inclut les appels ratés : les réponses réelles des suspects sont plus courtes que prévu, et l'enquête écrite se situe en bas de la fourchette. Trois réserves :
+
+- **l'échantillon est petit** (2 enquêtes, 6 questions) : c'est un ordre de grandeur, pas une moyenne solide ;
+- **les questions mesurées sont des débuts de partie** : chaque question renvoie les 10 derniers échanges avec le suspect, donc les questions suivantes envoient plus de texte et coûtent un peu plus. Le coût réel d'une partie complète sera sans doute un peu au-dessus de la mesure ;
+- **le facteur d'échecs (1,483)** est élevé : environ un tiers du coût vient d'appels ratés mais payés. Avec plus de parties, il devrait baisser.
 
 #### 5.4 Pourquoi 4,99 €
 
-Un mois Pro utilisé au maximum coûte, selon l'estimation, moins de 0,50 € d'IA, soit moins de 10 % du prix. Le reste du prix couvre :
+Un mois Pro utilisé au maximum coûte **≈ 0,35 € d'IA d'après la mesure** (moins de 0,50 € selon l'estimation), soit environ 7 % du prix. Le reste du prix couvre :
 
 - **les joueurs Free** : 3 enquêtes par mois chacun, à financer par les abonnés Pro ;
 - **l'hébergement** : Render et Neon sont gratuits pour le projet, mais payants dès qu'on a de vrais joueurs ;
 - **les frais de paiement** d'un vrai service de paiement, si le jeu était vendu ;
 - **les améliorations** : nouveaux décors, nouveaux personnages, un modèle plus fort pour écrire les enquêtes.
 
-Même si le coût réel était le double de l'estimation, un mois Pro resterait sous 1 € d'IA. Le prix tient donc avec une bonne marge de sécurité.
+Même si le coût réel était le double de la mesure, un mois Pro resterait sous 1 € d'IA. Le prix tient donc avec une bonne marge de sécurité.
 
-> **[À COMPLÉTER : marge réelle]** = 4,99 € − coût réel d'un mois Pro au maximum (d'après `calcul_pricing`).
+**Marge réelle** (d'après `calcul_pricing`) : 4,99 € − 0,3532 € = **≈ 4,64 € par mois Pro utilisé au maximum**. Un joueur Free coûte au plus ≈ 0,02 € par mois : un seul abonné Pro couvre l'IA d'environ 200 joueurs Free.
 
 ---
 
@@ -234,7 +253,7 @@ Le 26/12, nous avons audité les **12 écrans** du site, de l'accueil au tableau
 | O3 | Comptes, 2 rôles, chacun ne voit que ses données, responsive | **Fait** | Joueur et administrateur, vérifié par le serveur (§4) ; audit téléphone (§7) |
 | O4 | Journal des appels IA, tableau des coûts, quotas par palier | **Fait** | Tableau des coûts (§4), quotas vérifiés avant l'appel (§5.1) |
 | O5 | 4 erreurs IA gérées et provocables par l'administrateur | **Fait** | §3 |
-| O6 | Landing page, 2 paliers, quotas fondés sur les coûts observés | **Fait, coûts réels à mesurer** | Accueil (§1), tarifs (§5) |
+| O6 | Landing page, 2 paliers, quotas fondés sur les coûts observés | **Fait** (coûts mesurés le 29/12) | Accueil (§1), tarifs (§5) |
 | O7 | Page légale, mention « Généré par IA », suppression du compte | **Fait** | §3, §4, §6 |
 
 | Supplément | Statut |
