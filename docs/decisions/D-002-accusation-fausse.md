@@ -1,7 +1,7 @@
 ---
 id: D-002
 titre: Une accusation fausse élimine le joueur ; la partie est perdue quand tous les joueurs se sont trompés
-statut: proposée
+statut: acceptée
 proposée-par: Loïc
 date: 2026-12-26
 ---
@@ -32,3 +32,4 @@ Règle du Cluedo :
 - Écran Vue : formulaire d'accusation qui prévient « une seule accusation », message « vous êtes hors jeu » si la partie continue, écran de résultat pour tous les joueurs quand elle est finie.
 - Aucun appel à l'IA, aucun coût.
 - Charlotte valide cette décision en relisant la PR de LB-011 ; elle passe alors à « acceptée ».
+- Acceptée par Charlotte le 2026-12-29.
