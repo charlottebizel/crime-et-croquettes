@@ -5,7 +5,9 @@
   =====================================================================
   Vue : jeu.views.nouvelle   ·   URL : jeu:nouvelle   ·   connexion obligatoire
   Contexte : form (NouvelleEnqueteForm : theme, difficulte),
-             parties_restantes, parties_max (quota du palier, O4)
+             parties_restantes, parties_max (quota du palier, O4),
+             suggestions (3 idées de thèmes si le thème tapé est trop sombre,
+             sinon liste vide ; voir jeu/themes.py)
 
   Version minimale (backend) : la chemise « dossier » des formulaires.
   La génération prend jusqu'à une minute : le petit script en bas désactive
@@ -28,6 +30,18 @@
       {% csrf_token %}
       {% include "composants/erreurs_formulaire.html" %}
 
+      {% if suggestions %}
+        {# Thème trop sombre : trois idées. Un clic remplit le champ (script en bas). #}
+        <div class="suggestions-theme">
+          <p class="dossier__mention">Idées de thèmes (cliquez pour l'utiliser) :</p>
+          <ul class="suggestions-theme__liste">
+            {% for idee in suggestions %}
+              <li><button class="btn btn--petit suggestions-theme__idee" type="button" data-theme="{{ idee }}">{{ idee }}</button></li>
+            {% endfor %}
+          </ul>
+        </div>
+      {% endif %}
+
       {% for champ in form %}
         {% include "composants/champ.html" with champ=champ %}
       {% endfor %}
@@ -41,8 +55,30 @@
 </section>
 {% endblock %}
 
+{% block head_extra %}
+<style>
+  .suggestions-theme__liste {
+    list-style: none;
+    margin: 0 0 18px;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+</style>
+{% endblock %}
+
 {% block scripts %}
 <script>
+  // Idée de thème cliquée : elle remplace le thème tapé, et le curseur revient dans le champ.
+  document.querySelectorAll(".suggestions-theme__idee").forEach(function (bouton) {
+    bouton.addEventListener("click", function () {
+      var champ = document.getElementById("id_theme");
+      champ.value = bouton.dataset.theme;
+      champ.focus();
+    });
+  });
+
   // Après l'envoi : bouton désactivé et message d'attente (la génération est longue).
   document.getElementById("form-nouvelle").addEventListener("submit", function () {
     var bouton = document.getElementById("bouton-nouvelle");
