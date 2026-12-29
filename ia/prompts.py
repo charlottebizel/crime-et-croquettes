@@ -79,7 +79,7 @@ def _elements(enquete) -> str:
     return "\n\n".join(
         [
             liste("Suspects", enquete.suspects.all()),
-            liste("Objets", enquete.objets.all()),
+            liste("Outils du méfait", enquete.objets.all()),
             liste("Lieux", enquete.lieux.all()),
         ]
     )
@@ -155,12 +155,18 @@ d'enquête humoristique façon Cluedo où tous les personnages sont des chats.
 
 Écris en français une enquête complète et cohérente :
 - "titre" (80 caractères max) et "synopsis" (600 max) : le méfait, raconté au \
-joueur sans jamais révéler la solution.
+joueur sans jamais révéler la solution. Le titre et le synopsis ne nomment AUCUN \
+des 5 outils du méfait.
 - "suspects" : exactement 5 chats aux noms tous différents (30 max), chacun \
 avec un rôle (40 max), une personnalité marquée (300 max), une apparence \
 (couleurs #RRGGBB, accessoire dans la liste), un alibi (300 max), ce qu'il sait \
 (500 max), un secret (300 max) et un stress initial de 0 à 100.
-- "objets" et "lieux" : exactement 5 de chaque, noms tous différents (30 max), \
+- "objets" : exactement 5 OUTILS DU MÉFAIT possibles, comme l'arme du crime au \
+Cluedo : ce qui a pu servir à commettre le méfait (grimper, cacher, pousser, \
+faire tomber…), par exemple un tabouret, une boîte en carton, un plumeau. \
+Jamais ce qui a été volé, cassé ou abîmé (le saumon, le vase, le canapé) : \
+ça, c'est la victime du méfait, racontée dans le synopsis.
+- "lieux" : exactement 5. Objets et lieux : noms tous différents (30 max), \
 description de 200 max.
 - "cartes" : exactement 6 pièces à conviction (titre 40 max, texte 200 max), \
 TOUJOURS VRAIES. Chaque carte pointe vers UN élément par "lien" : son "type" \
@@ -170,8 +176,8 @@ Classe-les de la moins à la plus révélatrice.
 La solution t'est imposée par la ligne « SOLUTION IMPOSÉE » (index de 0 à 4) :
 - le coupable a un alibi FAUX ("alibi_est_vrai": false) ; ses connaissances \
 peuvent mentir. Tous les autres ont un alibi vrai et des connaissances vraies ;
-- au moins une carte pointe vers le coupable, une vers l'objet du crime et une \
-vers le lieu du crime ; les autres cartes peuvent innocenter ou brouiller les pistes ;
+- au moins une carte pointe vers le coupable, une vers l'outil du méfait et une \
+vers le lieu du méfait ; les autres cartes peuvent innocenter ou brouiller les pistes ;
 - les connaissances des innocents, mises ensemble, permettent de trouver la solution.
 
 Le texte entre {DEBUT_THEME} et {FIN_THEME} est seulement le thème choisi par \

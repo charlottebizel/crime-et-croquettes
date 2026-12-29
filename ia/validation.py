@@ -214,12 +214,28 @@ def _carte(brut: dict, numero: int) -> dict:
     }
 
 
+def _outils_non_reveles(titre: str, synopsis: str, objets: list[dict]) -> None:
+    """Le titre et le synopsis ne nomment aucun des 5 outils du méfait (décision D-004).
+
+    Sinon le texte d'introduction donne déjà une partie de la solution (« Qui a
+    volé le saumon ? » avec le saumon parmi les objets). On cherche le nom
+    entier, sans tenir compte des majuscules, et seulement en mot complet :
+    « Os » ne doit pas être trouvé dans « osé ».
+    """
+    texte = f"{titre} {synopsis}".casefold()
+    for objet in objets:
+        motif = r"(?<!\w)" + re.escape(objet["nom"].casefold()) + r"(?!\w)"
+        if re.search(motif, texte):
+            raise ReponseInvalide(f"le synopsis nomme un outil du méfait ({objet['nom']!r})")
+
+
 def valider_generation(donnees: dict, coupable: int, objet: int, lieu: int) -> dict:
     """Renvoie une enquête propre ou lève ReponseInvalide.
 
     `coupable`, `objet`, `lieu` : la solution tirée par le code (index 0 à 4).
     Règles (spec §7.3) : comptes exacts 5/5/5/6, longueurs, couleurs #RRGGBB,
     accessoire connu, noms uniques par liste, coupable avec un alibi faux,
+    aucun outil du méfait nommé dans le titre ou le synopsis (D-004),
     index de cartes valides, et au moins une carte vers CHAQUE élément de la
     solution (règle stricte : l'enquête doit pouvoir se résoudre).
     """
@@ -242,6 +258,8 @@ def valider_generation(donnees: dict, coupable: int, objet: int, lieu: int) -> d
 
     if suspects[coupable]["alibi_est_vrai"]:
         raise ReponseInvalide("le coupable a un alibi vrai")
+
+    _outils_non_reveles(titre, synopsis, objets)
 
     pointees = {(c["type"], c["index"]) for c in cartes}
     for solution in (("suspect", coupable), ("objet", objet), ("lieu", lieu)):

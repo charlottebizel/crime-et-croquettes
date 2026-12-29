@@ -95,7 +95,7 @@ Rôle administrateur = `user.is_staff`.
 - `secret` TextField — ce qu'il cache (peut être sans rapport avec le crime : fausse piste)
 - `stress_initial` PositiveSmallInteger (0–100)
 
-**Objet** : `enquete` FK, `nom`, `description`
+**Objet** : `enquete` FK, `nom`, `description`. Un objet est un **outil du méfait** possible (comme l'arme du crime au Cluedo : ce qui a servi à voler, casser, griffer), jamais ce qui a été volé ou abîmé. Affiché « Outil du méfait » dans le jeu (décision D-004) ; le nom technique `Objet` / `objet` ne change pas.
 **Lieu** : `enquete` FK, `nom`, `description`
 (5 de chaque par enquête.)
 
@@ -389,7 +389,7 @@ Tant que la partie est en cours, `resultat` vaut `null`, même pour un joueur é
       "alibi": "string ≤ 300", "alibi_est_vrai": true,
       "connaissances": "string ≤ 500", "secret": "string ≤ 300", "stress_initial": 0 }
   ],
-  "objets": [ { "nom": "string ≤ 30", "description": "string ≤ 200" } ],   // exactement 5
+  "objets": [ { "nom": "string ≤ 30", "description": "string ≤ 200" } ],   // exactement 5 outils du méfait (D-004)
   "lieux":  [ { "nom": "string ≤ 30", "description": "string ≤ 200" } ],   // exactement 5
   "cartes": [ // exactement 6, toutes vraies
     { "titre": "string ≤ 40", "texte": "string ≤ 200",
@@ -431,7 +431,8 @@ Génération :
 - noms uniques dans chaque liste ;
 - le coupable a `alibi_est_vrai = false` ;
 - au moins une carte pointe vers **chacun** des trois éléments de la solution (coupable, objet, lieu), donc au moins 3 cartes sur la solution (règle stricte retenue : l'enquête doit pouvoir se résoudre) ;
-- tous les `index` de cartes existent.
+- tous les `index` de cartes existent ;
+- le titre et le synopsis ne nomment **aucun** des 5 outils du méfait (nom entier, sans tenir compte des majuscules) : sinon l'introduction donnerait une partie de la solution (D-004).
 
 Interrogatoire :
 - `stress` entier entre 0 et 100, variation ≤ 40 points par réponse (sinon on la borne) ;

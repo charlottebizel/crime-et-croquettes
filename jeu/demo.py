@@ -291,7 +291,7 @@ FICHE = [
     },
     {
         "type": "objets",
-        "titre": "Objets",
+        "titre": "Outils du méfait",
         "cases": [
             {"id": 6, "nom": "Pelote de laine", "etat": "valide"},
             {"id": 7, "nom": "Griffoir", "etat": "inconnu"},
