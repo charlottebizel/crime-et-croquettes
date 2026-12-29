@@ -95,12 +95,14 @@ EXCEPTIONS = (
 
 # Idées proposées à la place : des méfaits de vie domestique de chats,
 # comme ceux que l'IA choisissait quand elle écartait un thème (≤ 60 caractères).
+# Ne pas nommer un outil du faux fournisseur (pelote de laine, plumeau…) : il recopie
+# le thème dans le synopsis, et l'enquête serait refusée (D-004).
 THEMES_SUGGERES = (
     "Le gâteau d'anniversaire disparu",
     "Qui a renversé le vase de Mamie ?",
     "Le mystère du canapé griffé",
     "Le saumon du dimanche envolé",
-    "La pelote de laine volée",
+    "Le fromage du goûter volé",
     "Les croquettes mélangées au piment",
     "Le bocal du poisson rouge vide",
     "La plante verte grignotée",

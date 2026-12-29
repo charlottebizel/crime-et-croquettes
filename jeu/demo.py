@@ -216,7 +216,7 @@ CARTES_TIREES = [
         "code": "A2",
         "titre": "Pelote déroulée",
         "texte": "Une pelote de laine déroulée jusque sous le canapé.",
-        "etiquette": "Objet · Pelote de laine",
+        "etiquette": "Outil du méfait · Pelote de laine",
     },
 ]
 

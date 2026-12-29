@@ -93,6 +93,17 @@ def test_ecran_message_idees_et_saisie_conservee(client, joueur):
     assert not AppelIA.objects.exists()
 
 
+@pytest.mark.parametrize("idee", themes.THEMES_SUGGERES)
+def test_chaque_idee_proposee_donne_une_enquete(joueur, idee):
+    """Régression : « La pelote de laine volée » nommait un outil du méfait.
+
+    Le faux fournisseur recopie le thème dans le synopsis : la règle D-004
+    refusait alors l'enquête, et l'idée cliquée menait à une erreur.
+    """
+    partie = services.creer_partie(joueur, idee, "normal")
+    assert partie.enquete.theme == idee
+
+
 def test_sans_theme_sombre_pas_d_idees(client, joueur):
     client.force_login(joueur)
     assert client.get(URL).context["suggestions"] == []

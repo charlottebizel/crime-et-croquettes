@@ -120,6 +120,7 @@ def test_api_partie(client, moustache, partie_demo):
     assert donnees["compteurs"]["questions_max"] == 40  # palier Pro de l'hôte
     assert len(donnees["cartes_tirees"]) == 2
     assert donnees["cartes_tirees"][0]["etiquette"] == "Lieu · Cuisine"
+    assert donnees["cartes_tirees"][1]["etiquette"] == "Outil du méfait · Pelote de laine"
     assert len(donnees["entrees_carnet"]) == 5
     assert donnees["entrees_carnet"][-1]["type"] == "preuve"  # la plus ancienne en dernier
     avis = {e["texte"]: e["avis"] for e in donnees["entrees_carnet"]}

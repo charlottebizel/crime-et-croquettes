@@ -334,7 +334,7 @@ def _elements(texte: str) -> dict[str, list[tuple[int, str]]]:
     elements = {"suspect": [], "objet": [], "lieu": []}
     type_courant = None
     for ligne in texte.splitlines():
-        entete = {"Suspects :": "suspect", "Objets :": "objet", "Lieux :": "lieu"}.get(
+        entete = {"Suspects :": "suspect", "Outils du méfait :": "objet", "Lieux :": "lieu"}.get(
             ligne.strip()
         )
         if entete:
