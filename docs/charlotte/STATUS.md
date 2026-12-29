@@ -1,24 +1,21 @@
-# État de Charlotte, mis à jour le 2026-12-12
+# État de Charlotte, mis à jour le 2026-12-29
 
 ## Où j'en suis
 
-Les tâches backend de la revue n°2 sont codées et testées : erreurs IA, page légale, suppression du compte, carnet et fiche, génération d'enquête, pricing. Les 6 PR (#24, #27 à #31) attendent la relecture de Loïc. Rien n'est vérifié en production : il faut la clé OpenRouter du cours, plafonnée à 1 €, sur Render et en local.
+Tout est sur `main` et en production (PR #51 à #56, 407 tests verts) : coûts IA réels dans le rapport final, bug du tirage de carte corrigé, « outils du méfait » (D-004), thème trop sombre refusé avec trois idées, D-002 acceptée. Il reste surtout des vérifications à la main en production et la fin du rapport final avec Loïc. Remise le 3 ou le 5 janvier (à confirmer).
 
 ## Tickets ouverts
 
-| Ticket | Sujet | Statut |
+| Ticket | Sujet | Reste |
 | --- | --- | --- |
-| CB-001 | Erreurs IA et ModeErreurIA (PR #24) | en cours, relecture |
-| CB-002 | Fiche légale et /legal/ (PR #27) | en cours, relecture |
-| CB-003 | Supprimer mon compte (PR #28, après #27) | en cours, relecture |
-| CB-004 | Avis du carnet et cases de fiche (PR #29) | en cours, relecture |
-| CB-005 | Génération d'enquête (PR #30, après #24) | en cours, relecture |
-| CB-006 | Pricing et /tarifs/ (PR #31) | en cours, relecture |
+| CB-009 | Erreur 500 en tirant une carte | tirer une carte en production |
+| CB-010 | Outils du méfait (D-004) | vraie génération à vérifier ; rapport final (§1, §8.2, captures) |
+| CB-011 | Thème trop sombre | idées cliquables vues dans le navigateur ; génération qui suit le thème |
+| CB-001 à CB-005 | Revue n°2 (fusionnées) | vérifications à la main ; CB-002 : dépôt Teams ; CB-005 : délai gunicorn |
 
 ## Prochaine action
 
-1. Faire merger dans l'ordre : #24, #27, #28, #30, #29, #31. Résoudre le conflit de `jeu/services.py` entre #29 et #30.
-2. Mettre la clé du cours dans `.env` et sur Render, puis lancer `charger_demo` sur Render (`DEMO_MOT_DE_PASSE`).
-3. Avant mardi 15/12 à 18 h : déposer sur Teams le lien de `docs/fiche-legale.md` et l'adresse `/legal/` en production.
-4. Jouer une vraie partie (une génération et des questions), puis passer `calcul_pricing` à Loïc pour le rapport.
-5. Vérifier les régions de Render et de Neon et compléter la fiche légale.
+1. En production : tirer une carte, taper « Les croquettes empoisonnées » (message et 3 idées), cliquer une idée et lancer l'enquête ; cocher CB-009, CB-010, CB-011.
+2. Envoyer à Loïc le résumé des PR #51 à #56.
+3. Avec Loïc : rapport final §7 (essais NVDA et téléphone), §9 (planning et rôles), §1 et §8.2 (outils du méfait) ; confirmer la date de remise.
+4. Corriger dans `AGENTS.md` le nom git de Charlotte (`charlotte`), par PR.
