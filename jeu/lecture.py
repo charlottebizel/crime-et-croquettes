@@ -156,7 +156,7 @@ def _fiche(partie, joueur) -> list[dict]:
 
     return [
         groupe("suspects", "Suspects", enquete.suspects.all(), lambda e: (e.pk, None, None)),
-        groupe("objets", "Objets", enquete.objets.all(), lambda e: (None, e.pk, None)),
+        groupe("objets", "Outils du méfait", enquete.objets.all(), lambda e: (None, e.pk, None)),
         groupe("lieux", "Lieux", enquete.lieux.all(), lambda e: (None, None, e.pk)),
     ]
 

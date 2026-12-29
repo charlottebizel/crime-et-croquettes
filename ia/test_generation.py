@@ -82,6 +82,39 @@ CAS_INVALIDES = {
 }
 
 
+# --- Le synopsis ne révèle pas l'outil du méfait (décision D-004) ------------------
+
+OUTIL_REVELE = {
+    "synopsis": lambda d: d.update(synopsis=f"Quelqu'un a utilisé la {d['objets'][1]['nom']}."),
+    "titre": lambda d: d.update(titre=f"L'affaire de la {d['objets'][3]['nom']}"),
+    "majuscules": lambda d: d.update(synopsis=d["objets"][0]["nom"].upper() + " !"),
+}
+
+
+@pytest.mark.parametrize("cas", OUTIL_REVELE)
+def test_synopsis_qui_nomme_un_outil_refuse(cas):
+    with pytest.raises(ReponseInvalide, match="outil du méfait"):
+        valider_generation(casser(OUTIL_REVELE[cas]), *SOLUTION)
+
+
+def test_outil_cherche_en_mot_entier():
+    """« Os » ne doit pas être trouvé dans « osé » : seul le mot entier compte."""
+    donnees = casser(
+        lambda d: (
+            d["objets"][0].update(nom="Os"),
+            d.update(synopsis="Un vol osé dans la cuisine, sans témoin."),
+        )
+    )
+    assert valider_generation(donnees, *SOLUTION)["objets"][0]["nom"] == "Os"
+
+
+def test_prompt_definit_l_outil_du_mefait():
+    systeme = messages_generation("le saumon", "normal", *SOLUTION)[0]["content"]
+    assert "OUTILS DU MÉFAIT" in systeme
+    assert "Jamais ce qui a été volé" in systeme
+    assert "ne nomment AUCUN" in systeme
+
+
 @pytest.mark.parametrize("cas", CAS_INVALIDES)
 def test_enquete_invalide_refusee(cas):
     with pytest.raises(ReponseInvalide):

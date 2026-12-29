@@ -241,7 +241,7 @@ def enquete_generee(coupable: int, objet: int, lieu: int, theme: str = "") -> di
         "titre": scenario["titre"],
         "synopsis": synopsis,
         "suspects": suspects,
-        "objets": [{"nom": nom, "description": "Un objet de la maison."} for nom in NOMS_OBJETS],
+        "objets": [{"nom": nom, "description": "Un outil possible."} for nom in NOMS_OBJETS],
         "lieux": [{"nom": nom, "description": "Un coin de la maison."} for nom in NOMS_LIEUX],
         "cartes": [
             {"titre": titre, "texte": texte, "lien": {"type": type_, "index": index}}

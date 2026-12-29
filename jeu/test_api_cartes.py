@@ -64,6 +64,13 @@ def test_tirer_renvoie_carte_entree_et_compteurs(client_connecte, partie):
     assert donnees["compteurs"]["peut_tirer_carte"] is True
 
 
+def test_la_fiche_appelle_les_objets_outils_du_mefait(client_connecte, partie):
+    """Décision D-004 : la fiche affiche « Outils du méfait », pas « Objets »."""
+    etat = client_connecte.get(reverse("api_jeu:partie", args=[partie.pk])).json()
+    titres = {g["type"]: g["titre"] for g in etat["fiche"]}
+    assert titres["objets"] == "Outils du méfait"
+
+
 def test_le_verrou_ne_porte_que_sur_la_partie(client_connecte, partie, monkeypatch):
     """Régression : erreur 500 en production à chaque tirage (PostgreSQL).
 

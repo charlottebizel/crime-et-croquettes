@@ -107,9 +107,9 @@ export default {
           </select>
         </label>
         <label class="accusation__champ">
-          <span>avec l'objet</span>
+          <span>avec l'outil du méfait</span>
           <select v-model.number="objet" required>
-            <option value="" disabled>Choisir un objet</option>
+            <option value="" disabled>Choisir un outil</option>
             <option v-for="o in choix.objets" :key="o.id" :value="o.id">{{ o.nom }}</option>
           </select>
         </label>
