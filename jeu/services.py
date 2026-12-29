@@ -344,8 +344,13 @@ def tirer_carte(partie, joueur) -> ResultatCarte:
         # si deux joueurs cliquent en même temps, le second attend que le
         # premier ait fini, puis voit sa carte comme déjà tirée. Sans ce
         # verrou, les deux pourraient choisir la même carte.
+        # of=("self",) : on ne verrouille QUE la ligne de la partie. Le profil de
+        # l'hôte arrive par une jointure externe (LEFT OUTER JOIN), et PostgreSQL
+        # refuse « FOR UPDATE » sur le côté nullable d'une telle jointure : sans
+        # `of`, chaque tirage plantait en production (erreur 500). SQLite ignore
+        # le verrou, c'est pourquoi les tests ne le voyaient pas.
         partie = (
-            Partie.objects.select_for_update()
+            Partie.objects.select_for_update(of=("self",))
             .select_related("enquete", "hote__profil__palier")
             .get(pk=partie.pk)
         )
