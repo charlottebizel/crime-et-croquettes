@@ -142,7 +142,7 @@ Tous les écrans s'adaptent à un téléphone : le menu passe sur plusieurs lign
 
 Personne ne paie : c'est un projet de cours. Le passage en Pro est gratuit, un administrateur change le palier. La page `/tarifs/` le dit clairement (« Prix indicatif, rien n'est vendu »). Les quotas sont vérifiés **avant** chaque appel à l'IA : une question refusée ne coûte rien.
 
-![La page tarifs : les deux formules, le coût IA mesuré sous chacune (« pas encore mesuré » tant qu'il n'y a pas de vraies parties), et l'encadré « Comment ce prix est calculé ».](printscreen/final/02-tarifs.png)
+![La page tarifs en production le 29/12 : les deux formules, le coût IA mesuré sous chacune (une enquête ≈ 0,0071 € en Free, ≈ 0,0118 € en Pro), et l'encadré « Comment ce prix est calculé » avec les moyennes du journal des appels.](printscreen/final/02-tarifs.png)
 
 #### 5.2 Comment on calcule le coût
 
