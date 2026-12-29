@@ -36,6 +36,7 @@ from django.utils import timezone
 from ia import services as ia_services
 from ia.erreurs import ErreurIA
 
+from . import themes
 from .models import (
     Accusation,
     AvisCarnet,
@@ -77,6 +78,20 @@ class SaisieInvalide(ErreurJeu):
     """Question vide ou trop longue."""
 
     type_erreur = "saisie"
+
+
+class ThemeTropSombre(SaisieInvalide):
+    """Thème violent ou choquant (jeu/themes.py) : refusé AVANT l'appel à l'IA.
+
+    `suggestions` : trois idées de thèmes que l'écran propose à la place.
+    """
+
+    def __init__(self, suggestions: list[str]):
+        super().__init__(
+            "Ce thème risque d'effrayer nos petits chats ! Ici, personne n'est blessé : "
+            "choisissez une affaire plus légère, par exemple une de ces idées."
+        )
+        self.suggestions = suggestions
 
 
 class ActionInterdite(ErreurJeu):
@@ -538,7 +553,8 @@ def _remplir_enquete(enquete, donnees: dict, solution: tuple[int, int, int], app
 def creer_partie(joueur, theme: str, difficulte: str, fournisseur=None, solution=None) -> Partie:
     """Crée une enquête avec l'IA puis lance la partie, dont `joueur` est l'hôte.
 
-    Ordre (spec §4) : saisie → quota `parties_par_mois` (AVANT l'appel : un
+    Ordre (spec §4) : saisie → thème trop sombre (jeu/themes.py, refus avec
+    trois idées) → quota `parties_par_mois` (AVANT l'appel : un
     refus ne coûte rien) → tirage de la solution → génération (1 nouvel essai
     si la réponse est invalide) → enregistrement de l'enquête et de la partie.
     En cas d'ErreurIA, l'enquête reste en base avec le statut `erreur` (trace)
@@ -552,6 +568,9 @@ def creer_partie(joueur, theme: str, difficulte: str, fournisseur=None, solution
         raise SaisieInvalide(f"Le thème est trop long ({THEME_MAX} caractères maximum).")
     if difficulte not in Enquete.Difficulte.values:
         raise SaisieInvalide("Choisissez une difficulté : facile, normal ou difficile.")
+    # Thème trop sombre : refusé ici, avant le quota et avant l'IA (aucun coût).
+    if themes.mot_sombre(theme):
+        raise ThemeTropSombre(themes.suggestions())
     maximum = parties_max(joueur)
     if parties_ce_mois(joueur) >= maximum:
         raise QuotaAtteint(

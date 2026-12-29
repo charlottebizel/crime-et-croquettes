@@ -115,6 +115,13 @@ def test_prompt_definit_l_outil_du_mefait():
     assert "ne nomment AUCUN" in systeme
 
 
+def test_prompt_respecte_le_theme_au_lieu_de_l_ignorer():
+    """Le modèle écartait « croquettes empoisonnées » pour un vol de saumon."""
+    systeme = messages_generation("le saumon", "normal", *SOLUTION)[0]["content"]
+    assert "RESPECTE CE THÈME" in systeme
+    assert "ignore-le" not in systeme
+
+
 @pytest.mark.parametrize("cas", CAS_INVALIDES)
 def test_enquete_invalide_refusee(cas):
     with pytest.raises(ReponseInvalide):

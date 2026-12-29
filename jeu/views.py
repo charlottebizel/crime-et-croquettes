@@ -142,9 +142,11 @@ def nouvelle(request):
 
     GET : le formulaire, avec le nombre d'enquêtes encore possibles ce mois-ci.
     POST valide : services.creer_partie, puis redirection vers l'écran de jeu.
-    Refus (quota) ou erreur IA : le formulaire revient avec un message clair et
-    la saisie conservée (O5), jamais de stack trace.
+    Refus (quota, thème trop sombre) ou erreur IA : le formulaire revient avec un
+    message clair et la saisie conservée (O5), jamais de stack trace. Pour un
+    thème trop sombre, `suggestions` donne trois idées de thèmes à la place.
     """
+    suggestions = []  # idées de thèmes, si le thème tapé est trop sombre
     if request.method == "POST":
         formulaire = NouvelleEnqueteForm(request.POST)
         if formulaire.is_valid():
@@ -154,6 +156,9 @@ def nouvelle(request):
                     formulaire.cleaned_data["theme"],
                     formulaire.cleaned_data["difficulte"],
                 )
+            except services.ThemeTropSombre as refus:
+                formulaire.add_error(None, str(refus))
+                suggestions = refus.suggestions
             except services.ErreurJeu as refus:
                 formulaire.add_error(None, str(refus))
             except ErreurIA as erreur:
@@ -170,7 +175,12 @@ def nouvelle(request):
     return render(
         request,
         "jeu/nouvelle.html",
-        {"form": formulaire, "parties_restantes": restantes, "parties_max": maximum},
+        {
+            "form": formulaire,
+            "parties_restantes": restantes,
+            "parties_max": maximum,
+            "suggestions": suggestions,
+        },
     )
 
 
