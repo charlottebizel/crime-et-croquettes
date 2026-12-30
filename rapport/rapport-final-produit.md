@@ -4,9 +4,9 @@
 
 Loïc (frontend) · avec Charlotte (backend, IA, infrastructure) · remise du 3 janvier 2027
 
-> **En bref.** Crimes et Croquette est un jeu d'enquête à la manière du Cluedo. Cinq chats suspects sont joués par une IA. Le joueur, l'Inspecteur Moustache, les interroge, tire des pièces à conviction, juge chaque témoignage dans son carnet, coche sa fiche de déduction, puis désigne le coupable, l'objet et le lieu. On joue seul ou à plusieurs, entre amis ou en classe, sur ordinateur comme sur téléphone.
+> **En bref.** Crimes et Croquette est un jeu d'enquête à la manière du Cluedo. Cinq chats suspects sont joués par une IA. Le joueur, l'Inspecteur Moustache, les interroge, tire des pièces à conviction, juge chaque témoignage dans son carnet, coche sa fiche de déduction, puis désigne le coupable, l'outil du méfait et le lieu. On joue seul ou à plusieurs, entre amis ou en classe, sur ordinateur comme sur téléphone.
 >
-> Toutes les mécaniques prévues sont livrées et se jouent du début à la fin : créer une enquête, interroger, tirer une carte, juger, déduire, accuser, voir le dénouement, inviter des amis avec un code. Les sept exigences du cours (O1 à O7) sont couvertes. Une seule reste à finir : mesurer les **coûts réels** en production pour asseoir les tarifs (§5).
+> Toutes les mécaniques prévues sont livrées et se jouent du début à la fin : créer une enquête, interroger, tirer une carte, juger, déduire, accuser, voir le dénouement, inviter des amis avec un code. Les sept exigences du cours (O1 à O7) sont couvertes. Les tarifs s'appuient sur les **coûts réels** mesurés en production : un mois Pro utilisé au maximum coûte environ 0,35 € d'IA (§5).
 >
 > Cette partie présente le produit : le concept, le parcours du joueur, ce que fait l'IA, les données, le prix, le légal, l'accessibilité et le bilan. L'architecture, les prompts, le modèle et la CI/CD sont dans la partie technique, écrite par Charlotte.
 
@@ -22,10 +22,10 @@ Loïc (frontend) · avec Charlotte (backend, IA, infrastructure) · remise du 3 
 
 **La boucle de jeu :**
 
-1. **Ouvrir une enquête** : le joueur choisit un thème et une difficulté. Le code tire la solution au hasard (coupable, objet, lieu), puis l'IA écrit l'histoire, les cinq suspects et les pièces à conviction.
+1. **Ouvrir une enquête** : le joueur choisit un thème et une difficulté. Le code tire la solution au hasard (coupable, outil du méfait, lieu), puis l'IA écrit l'histoire, les cinq suspects et les pièces à conviction.
 2. **Interroger** : chaque réponse fait monter ou baisser le stress du suspect, et l'IA en tire un résumé qui s'ajoute au carnet d'indices.
 3. **Croiser les indices** : les pièces à conviction sont toujours vraies, les témoignages peuvent mentir. Le joueur juge chaque entrée du carnet : fiable, douteuse ou fausse.
-4. **Déduire** : sur la fiche de déduction, il barre ou valide chaque suspect, objet et lieu.
+4. **Déduire** : sur la fiche de déduction, il barre ou valide chaque suspect, outil du méfait et lieu.
 5. **Accuser** : une seule accusation par joueur. Juste, l'affaire est résolue pour toute l'équipe. Fausse, ce joueur est hors jeu mais les autres continuent.
 
 ![La page d'accueil : la promesse en une phrase, une mini-scène d'interrogatoire animée, et deux appels à l'action (démo sans inscription, compte gratuit).](printscreen/final/01-accueil.png)
@@ -34,7 +34,7 @@ Loïc (frontend) · avec Charlotte (backend, IA, infrastructure) · remise du 3 
 
 ### 2. Le parcours d'un joueur, en captures
 
-Les captures de cette partie ont été prises en local le 26/12/2026, sur la version finale du code. Les réponses des suspects y viennent de notre **faux fournisseur d'IA** : il imite le vrai modèle sans rien coûter, ce qui permet de tester et de faire des captures sans toucher au budget de 1 €. En production, c'est le vrai modèle qui répond.
+Les captures de cette partie ont été prises en local le 26 et le 29/12/2026, sur la version finale du code. Les réponses des suspects y viennent de notre **faux fournisseur d'IA** : il imite le vrai modèle sans rien coûter, ce qui permet de tester et de faire des captures sans toucher au budget de 1 €. En production, c'est le vrai modèle qui répond.
 
 #### 2.1 Découvrir et s'inscrire
 
@@ -76,7 +76,7 @@ L'hôte donne le **code de l'enquête** à ses amis (6 enquêteurs au maximum). 
 
 Une seule accusation par joueur, avec un avertissement clair. Si elle est fausse, ce joueur est hors jeu, mais ses coéquipiers peuvent encore trouver. Si tous se trompent, l'affaire est perdue. Ce choix (règle **D-002**) garde le suspense en groupe sans punir toute l'équipe pour l'erreur d'un seul.
 
-![« J'accuse… » : le coupable, l'objet et le lieu, choisis parmi les éléments de l'enquête.](printscreen/final/12-j-accuse.png)
+![« J'accuse… » : le coupable, l'outil du méfait et le lieu, choisis parmi les éléments de l'enquête.](printscreen/final/12-j-accuse.png)
 
 ![Le dénouement : l'affaire est résolue, la vérité est révélée avec les pièces qui la prouvaient, et le bilan liste toutes les accusations (une fausse, une juste).](printscreen/final/13-resultat.png)
 
@@ -96,7 +96,7 @@ Tous les écrans s'adaptent à un téléphone : le menu passe sur plusieurs lign
 
 | Usage | Ce que l'IA reçoit | Ce qu'elle rend | Ce qu'on en fait |
 | --- | --- | --- | --- |
-| Écrire une enquête | le thème, la difficulté et la solution tirée par le code | l'histoire, les 5 suspects (fiche, alibi, secret), les objets, les lieux, les pièces à conviction (JSON) | vérifié (chaque élément de la solution est prouvé par au moins une carte), puis enregistré |
+| Écrire une enquête | le thème, la difficulté et la solution tirée par le code | l'histoire, les 5 suspects (fiche, alibi, secret), les outils du méfait, les lieux, les pièces à conviction (JSON) | vérifié (chaque élément de la solution est prouvé par au moins une carte), puis enregistré |
 | Jouer un suspect | la fiche de **ce** suspect seulement, et ses 10 derniers échanges avec le joueur | sa réplique, son nouveau stress, et un résumé pour le carnet (JSON) | vérifié, enregistré, affiché ; le carnet, la jauge et la fiche réutilisent ces données sans rappeler l'IA |
 
 **Règle d'or.** Le code choisit la solution, pas l'IA. Aucun suspect ne reçoit la solution complète : le coupable sait ce qu'il a fait, les innocents ne savent que ce qu'ils ont vu. C'est ce qui rend le mensonge possible sans que le jeu triche. L'accusation est comparée à la solution en base, sans appel à l'IA.
@@ -268,6 +268,7 @@ Le 26/12, nous avons audité les **12 écrans** du site, de l'accueil au tableau
 
 - **HTMX → Vue 3** pour les écrans de jeu, après la revue n°1 (décision D-001). L'écran de partie a beaucoup d'états (onglets, jauges, fenêtres, messages d'erreur) : un framework les gère mieux. Vue est chargé sans étape de compilation, donc rien n'a changé pour l'hébergement.
 - **Une fausse accusation n'élimine qu'un joueur** (D-002), au lieu de faire perdre toute l'équipe : c'est plus juste à plusieurs.
+- **Les objets sont devenus les « outils du méfait »** (D-004) : en jouant, nous avons vu que le synopsis donnait souvent l'objet de la solution (« Qui a volé le saumon ? », avec le saumon parmi les objets). L'objet est maintenant ce qui a servi au méfait, comme l'arme au Cluedo, et le code refuse une enquête dont le titre ou le synopsis nomme un des outils.
 - **Un faux fournisseur d'IA crédible** : chaque suspect a sa personnalité et ses tics, et les cartes parlent du thème choisi. Il nous a permis de tester et de faire des captures sans dépenser le budget.
 - **La relecture des PR est devenue facultative** (D-003) : nos disponibilités sont très différentes, et l'attente bloquait l'avancement. La CI (tests, lint) reste obligatoire.
 
@@ -291,7 +292,7 @@ Le 26/12, nous avons audité les **12 écrans** du site, de l'accueil au tableau
 
 - **Répartition** : backend, IA et infrastructure pour Charlotte, frontend pour Loïc, avec des échanges (Loïc a aussi écrit des vues : données de démo, interrogatoire, cartes, accusation, rejoindre par code ; Charlotte a écrit l'écran « Nouvelle enquête » et la page légale).
 - **Suivi** : chacun tient son dossier `docs/<prénom>/` (état, journal du jour, tickets). Une tâche = une branche = une pull request, nommée `revue-NN/nom-de-la-feature`.
-- **Chiffres au 26/12/2026** : 49 pull requests, 380 tests automatiques (tous passent sans appel payant), CI verte à chaque fusion, 3 décisions d'équipe écrites (`docs/decisions/`).
+- **Chiffres au 29/12/2026** : 57 pull requests, 420 tests automatiques (tous passent sans appel payant), CI verte à chaque fusion, 4 décisions d'équipe écrites (`docs/decisions/`).
 - **Agents** : le code est écrit par nos agents, encadrés par `AGENTS.md` (jamais de push sur `main`, tests et lint avant de dire « fini », chaque fichier expliqué). Nous relisons, testons dans le navigateur et faisons git nous-mêmes.
 
 > **[À COMPLÉTER avec Charlotte :]** planning prévu / réel (heures par personne), rôles du cours (lead technique, référent QA, référent déploiement).

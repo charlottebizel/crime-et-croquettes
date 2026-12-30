@@ -122,6 +122,18 @@ def test_temoignage_donne_un_indice_lie_aux_elements(partie):
     assert indice["lieux"] or indice["suspects"]
 
 
+def test_indice_sur_un_outil_lie_a_cet_outil(partie):
+    """Régression D-004 : le prompt écrit « Outils du méfait : », plus « Objets : ».
+
+    Le faux fournisseur ne reconnaissait plus cette liste et rangeait les outils
+    parmi les suspects : l'indice sur la ficelle était relié à un chat.
+    """
+    ficelle = partie.enquete.objets.get(nom="Ficelle")
+    temoin = partie.enquete.suspects.get(connaissances__contains="ficelle")
+    reponse = interroger(partie, temoin.nom, QUESTIONS["temoin"])
+    assert reponse["indices"][0]["liens"] == [{"type": "objet", "id": ficelle.pk}]
+
+
 def test_le_coupable_n_avoue_jamais(partie):
     for stress in (0, 50, 100):
         reponse = interroger(partie, "Gros Minou", QUESTIONS["accusation"], stress)["reponse"]

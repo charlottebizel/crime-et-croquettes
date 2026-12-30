@@ -53,12 +53,12 @@ def _suspect(etat: EtatSuspect, interroges: set[int]) -> dict:
 
 
 def _etiquette(carte) -> str:
-    """« Lieu · Cuisine », « Objet · Pelote de laine / Lieu · Salon »…"""
+    """« Lieu · Cuisine », « Outil du méfait · Pelote de laine / Lieu · Salon »…"""
     morceaux = []
     if carte.suspect:
         morceaux.append(f"Suspect · {carte.suspect.nom}")
     if carte.objet:
-        morceaux.append(f"Objet · {carte.objet.nom}")
+        morceaux.append(f"Outil du méfait · {carte.objet.nom}")
     if carte.lieu:
         morceaux.append(f"Lieu · {carte.lieu.nom}")
     return " / ".join(morceaux)
