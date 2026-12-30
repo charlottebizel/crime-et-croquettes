@@ -23,32 +23,25 @@ Projet d'intégration de développement · 2026-2027 · Enseignant : Thibault Si
 
 ### Où trouver chaque section du canevas
 
-Ce rapport a deux parties : la **partie produit** (Loïc) et la **partie technique** (Charlotte). Le tableau donne, pour chaque section du canevas, l'endroit où elle est traitée.
+Le rapport a deux parties : **Produit** (Loïc) et **Technique** (Charlotte).
 
-| Canevas | Section | Où |
-| --- | --- | --- |
-| 1.1 | Problème et public | Produit §1 |
-| 1.2 | La phrase O1 | Ci-dessus, et Produit §3 |
-| 1.3 | Choix de la stack et de l'hébergeur | Technique §1.3 |
-| 2.1 | Acteurs | Technique §2.1, Produit §4 |
-| 2.2 | Exigences fonctionnelles (O1 à O7) | Produit §8.1 |
-| 2.3 | Exigences non fonctionnelles | Technique §2.3 |
-| 2.4 | Supplémentaires retenues | Technique §2.4, Produit §8.1 |
-| 3.1 | Choix du modèle et comparatif | Technique §3.1 |
-| 3.2 | Les prompts et ce qui a été abandonné | Technique §3.2 |
-| 3.3 | Validation de la sortie du modèle | Technique §3.3 |
-| 4.1 | Schéma d'architecture | Technique §4.1 |
-| 4.2 | Diagramme de classes UML | Technique §4.2 |
-| 4.3 | Tables, relations et intégrité | Technique §4.3 |
-| 5.1 | La fonctionnalité centrale en captures | Produit §2 |
-| 5.2 | Journal des appels et tableau de bord des coûts | Produit §4 |
-| 5.3 | Expérience d'erreur IA | Produit §3 |
-| 5.4 | Comptes, rôles, responsive | Produit §2.1, §2.7 et §4 |
-| 5.5 | Supplémentaires | Technique §2.4, Produit §7 |
-| 6.1 | Coûts observés | Produit §5.3 |
-| 6.2 | Le pricing | Produit §5 |
-| 7 | Le droit du produit | Produit §6 |
-| 8 | CI/CD et déploiement | Technique §8 |
-| 9 | Difficultés et solutions | Technique §9 |
-| 10 | Utilisation de l'IA pour développer | Technique §10 |
-| 11 | Bilan | Produit §8 |
+| Canevas | Où | Canevas | Où |
+| --- | --- | --- | --- |
+| 1.1 Problème et public | Produit §1 | 4.3 Tables et intégrité | Technique §4.3 |
+| 1.2 Phrase O1 | Ci-dessus, Produit §3 | 5.1 Fonctionnalité centrale en captures | Produit §2 |
+| 1.3 Stack et hébergeur | Technique §1.3 | 5.2 Journal et tableau des coûts | Produit §4, §5 |
+| 2.1 Acteurs | Technique §2.1, Produit §4 | 5.3 Erreurs IA | Produit §3, §4 ; Technique §3.3 |
+| 2.2 Exigences O1 à O7 | Produit §8 | 5.4 Comptes, rôles, responsive | Produit §2, §4, §7 |
+| 2.3 Non fonctionnelles | Technique §2.3 | 5.5 et 2.4 Supplémentaires | Technique §2.4, Produit §8 |
+| 3.1 Modèle et comparatif | Technique §3.1 | 6 Coûts observés et pricing | Produit §5 |
+| 3.2 Prompts et abandons | Technique §3.2 | 7 Le droit du produit | Produit §6 |
+| 3.3 Validation de la sortie | Technique §3.3 | 8 CI/CD et déploiement | Technique §8 |
+| 4.1 Architecture | Technique §4.1 | 9 Difficultés | Technique §9 |
+| 4.2 UML | Technique §4.2 | 10 IA pour développer · 11 Bilan | Technique §10 · Produit §8, §9 |
+
+<style>
+  td img { max-height: 62mm; }
+  img { max-height: 80mm; }
+  body { font-size: 9.6pt; }
+  h3 { margin-top: 5mm; }
+</style>
