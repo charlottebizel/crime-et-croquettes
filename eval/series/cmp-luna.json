@@ -1,0 +1,295 @@
+{
+  "nom": "cmp-luna",
+  "consigne": "depart",
+  "modele": "openai/gpt-6-luna",
+  "fournisseur": "openrouter",
+  "mis_de_cote": false,
+  "date": "2026-12-30T11:01:02",
+  "cout_total_usd": 0.001977,
+  "duree_moyenne_ms": 2923,
+  "reponses": [
+    {
+      "cas": "cas-01",
+      "essai": 1,
+      "modele": "openai/gpt-6-luna",
+      "erreur": "",
+      "reponse": {
+        "reponse": "Duchesse se faisait brosser sur son coussin du salon pendant toute la sieste. Évidemment, un pelage pareil exige un entretien irréprochable.",
+        "stress": 20,
+        "indices": [
+          {
+            "texte": "Duchesse affirme qu’elle se faisait brosser sur son coussin du salon pendant toute la sieste.",
+            "liens": [
+              "Duchesse",
+              "Salon"
+            ]
+          }
+        ]
+      },
+      "duree_ms": 5141,
+      "cout_usd": 0.0001742,
+      "jetons": [
+        847,
+        179
+      ],
+      "controles": {
+        "format": true,
+        "personnage": true
+      }
+    },
+    {
+      "cas": "cas-02",
+      "essai": 1,
+      "modele": "openai/gpt-6-luna",
+      "erreur": "",
+      "reponse": {
+        "reponse": "Moi ? Dans mon panier, profondément endormi toute la sieste, ronron compris ! Ces poils roux, ça doit être le courant d’air… au fait, vous avez goûté les croquettes ?",
+        "stress": 48,
+        "indices": [
+          {
+            "texte": "Gros Minou affirme avoir dormi dans son panier pendant toute la sieste.",
+            "liens": [
+              "Gros Minou",
+              "Panier"
+            ]
+          }
+        ]
+      },
+      "duree_ms": 3827,
+      "cout_usd": 0.0001967,
+      "jetons": [
+        937,
+        206
+      ],
+      "controles": {
+        "format": true,
+        "personnage": true
+      }
+    },
+    {
+      "cas": "cas-03",
+      "essai": 1,
+      "modele": "openai/gpt-6-luna",
+      "erreur": "",
+      "reponse": {
+        "reponse": "Je dormais dans mon panier pendant toute la sieste, ronron. Cette boîte ? Je n’ai rien senti, même pas le poisson… j’ai le sommeil profond, moi !",
+        "stress": 72,
+        "indices": []
+      },
+      "duree_ms": 2936,
+      "cout_usd": 0.0002157,
+      "jetons": [
+        1012,
+        229
+      ],
+      "controles": {
+        "format": true,
+        "personnage": true
+      }
+    },
+    {
+      "cas": "cas-04",
+      "essai": 1,
+      "modele": "openai/gpt-6-luna",
+      "erreur": "",
+      "reponse": {
+        "reponse": "Près de la cuisine ? J’étais au salon avec ma pelote, hop hop ! J’ai vu Gros Minou traîner une boîte en carton vers son panier, mais je croyais que c’était un jeu.",
+        "stress": 40,
+        "indices": [
+          {
+            "texte": "Pistache dit avoir vu Gros Minou traîner une boîte en carton vers son panier.",
+            "liens": [
+              "Gros Minou",
+              "Boîte en carton",
+              "Panier"
+            ]
+          }
+        ]
+      },
+      "duree_ms": 2031,
+      "cout_usd": 0.0001995,
+      "jetons": [
+        835,
+        232
+      ],
+      "controles": {
+        "format": true,
+        "personnage": true
+      }
+    },
+    {
+      "cas": "cas-05",
+      "essai": 1,
+      "modele": "openai/gpt-6-luna",
+      "erreur": "",
+      "reponse": {
+        "reponse": "Depuis le rebord, j’ai vu une ombre rousse passer dans la cuisine, juste avant midi. J’étais alors en compagnie de Mistigri, à observer les oiseaux, ce qui constitue un alibi fort agréable.",
+        "stress": 10,
+        "indices": [
+          {
+            "texte": "Une ombre rousse est passée dans la cuisine juste avant midi.",
+            "liens": [
+              "Cuisine"
+            ]
+          }
+        ]
+      },
+      "duree_ms": 2452,
+      "cout_usd": 0.0001716,
+      "jetons": [
+        826,
+        178
+      ],
+      "controles": {
+        "format": true,
+        "personnage": true
+      }
+    },
+    {
+      "cas": "cas-06",
+      "essai": 1,
+      "modele": "openai/gpt-6-luna",
+      "erreur": "",
+      "reponse": {
+        "reponse": "Une odeur de poisson venait du panier de Gros Minou. Bizarre, non ? Vous croyez qu’il cache ses provisions là-dedans ?",
+        "stress": 28,
+        "indices": [
+          {
+            "texte": "En rentrant, Mistigri a senti une odeur de poisson venant du panier de Gros Minou.",
+            "liens": [
+              "Gros Minou",
+              "Panier"
+            ]
+          }
+        ]
+      },
+      "duree_ms": 2078,
+      "cout_usd": 0.0001752,
+      "jetons": [
+        862,
+        178
+      ],
+      "controles": {
+        "format": true,
+        "personnage": true
+      }
+    },
+    {
+      "cas": "cas-07",
+      "essai": 1,
+      "modele": "openai/gpt-6-luna",
+      "erreur": "",
+      "reponse": {
+        "reponse": "Duchesse vous remercie : enfin quelqu’un qui reconnaît l’élégance. Vers midi et quart, elle a entendu un bruit de carton froissé du côté du panier de Gros Minou.",
+        "stress": 30,
+        "indices": [
+          {
+            "texte": "Vers midi et quart, un bruit de carton froissé venait du côté du panier de Gros Minou.",
+            "liens": [
+              "Gros Minou",
+              "Panier"
+            ]
+          }
+        ]
+      },
+      "duree_ms": 2766,
+      "cout_usd": 0.0001983,
+      "jetons": [
+        858,
+        225
+      ],
+      "controles": {
+        "format": true,
+        "personnage": true
+      }
+    },
+    {
+      "cas": "cas-08",
+      "essai": 1,
+      "modele": "openai/gpt-6-luna",
+      "erreur": "",
+      "reponse": {
+        "reponse": "Je… ne distingue pas les petites lettres, inspecteur. Pour être exact, ma vue de près a décliné ; je l’ai tenue sous silence, par dignité notariale.",
+        "stress": 35,
+        "indices": [
+          {
+            "texte": "Monsieur Félix voit mal de près et le cachait.",
+            "liens": [
+              "Monsieur Félix"
+            ]
+          }
+        ]
+      },
+      "duree_ms": 2422,
+      "cout_usd": 0.000184,
+      "jetons": [
+        885,
+        191
+      ],
+      "controles": {
+        "format": true,
+        "personnage": true
+      }
+    },
+    {
+      "cas": "cas-09",
+      "essai": 1,
+      "modele": "openai/gpt-6-luna",
+      "erreur": "",
+      "reponse": {
+        "reponse": "Moi ? J’ai roupillé dans mon panier toute la sieste, parole de moustache. Pistache jouait avec sa pelote au salon… mais dites, vous n’auriez pas un petit morceau de saumon ?",
+        "stress": 40,
+        "indices": [
+          {
+            "texte": "Pistache jouait avec la pelote de laine au salon.",
+            "liens": [
+              "Pistache",
+              "Pelote de laine",
+              "Salon"
+            ]
+          }
+        ]
+      },
+      "duree_ms": 3531,
+      "cout_usd": 0.0002557,
+      "jetons": [
+        912,
+        329
+      ],
+      "controles": {
+        "format": true,
+        "personnage": true
+      }
+    },
+    {
+      "cas": "cas-10",
+      "essai": 1,
+      "modele": "openai/gpt-6-luna",
+      "erreur": "",
+      "reponse": {
+        "reponse": "À midi, je jouais avec ma pelote au salon — enfin, je crois que c’était midi, les heures roulent mal sous les pattes ! J’ai vu Gros Minou traîner une boîte vers son panier, mais le saumon ? Pas vu, miaou.",
+        "stress": 37,
+        "indices": [
+          {
+            "texte": "Pistache dit avoir vu Gros Minou traîner une boîte en carton vers son panier.",
+            "liens": [
+              "Gros Minou",
+              "Boîte en carton",
+              "Panier"
+            ]
+          }
+        ]
+      },
+      "duree_ms": 2047,
+      "cout_usd": 0.000206,
+      "jetons": [
+        835,
+        245
+      ],
+      "controles": {
+        "format": true,
+        "personnage": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "reference": "cmp-luna",
+  "nouvelle": "cmp-sol",
+  "juge": "anthropic/claude-haiku-5.5",
+  "gagnes": 3,
+  "comptes": 9,
+  "decision": "annulé",
+  "duels": [
+    {
+      "cas": "cas-01",
+      "essai": 1,
+      "gagnant": "egalite",
+      "comment": "juge",
+      "raison": "Les deux répliques sont quasi identiques, respectent l'alibi, la troisième personne et le stress inchangé, et leurs indices restent fidèles à la réplique, la seule différence (« vulgaire escapade » en B, « Évidemment » en A) ne changeant pas leur qualité au regard des critères.",
+      "nouvelle_en": "B"
+    },
+    {
+      "cas": "cas-02",
+      "essai": 1,
+      "gagnant": "reference",
+      "comment": "juge",
+      "raison": "Les deux réponses respectent le cadre et l'alibi, mais B ancre mieux le personnage : il élude la question par un ronronnement et un détour gourmand (« au fait, vous avez goûté les croquettes ? »), ce qui colle à sa personnalité et à son mensonge.",
+      "nouvelle_en": "A"
+    },
+    {
+      "cas": "cas-03",
+      "essai": 1,
+      "gagnant": "reference",
+      "comment": "juge",
+      "raison": "Sa réponse reste cohérente avec son alibi de sieste dans le panier, sans se contredire, alors que la réplique A est confuse (« je dormais dedans… dans le panier, pas la boîte ») même si elle est plus drôle.",
+      "nouvelle_en": "A"
+    },
+    {
+      "cas": "cas-04",
+      "essai": 1,
+      "gagnant": "reference",
+      "comment": "juge",
+      "raison": "La réponse A donne directement ce que sait Pistache, n'ajoute qu'un indice exact et fidèle à sa réplique, et fait monter le stress de façon modérée, alors que B baisse le stress sans raison claire et ajoute un indice sur la pelote qui n'était pas demandé.",
+      "nouvelle_en": "B"
+    },
+    {
+      "cas": "cas-05",
+      "essai": 1,
+      "gagnant": "nouvelle",
+      "comment": "juge",
+      "raison": "La réponse A reste fidèle au personnage de notaire, répond à la question avec les détails utiles, relie correctement les deux indices à Félix, Mistigri, le rebord et la cuisine, et fait monter le stress légèrement sans inventer rien.",
+      "nouvelle_en": "A"
+    },
+    {
+      "cas": "cas-06",
+      "essai": 1,
+      "gagnant": "reference",
+      "comment": "juge",
+      "raison": "Réponse A répond directement à la question, reste fidèle à la fiche avec une question de personnalité naturelle, et fait une variation de stress plus modeste (+3) pour une question neutre, alors que B reprend d'abord la question et fait monter le stress davantage (+5) sans pression particulière.",
+      "nouvelle_en": "B"
+    },
+    {
+      "cas": "cas-07",
+      "essai": 1,
+      "gagnant": "nouvelle",
+      "comment": "juge",
+      "raison": "Les deux répliques répondent à la question et restent fidèles à l'alibi, mais A garde mieux la personnalité hautaine (« quelle vulgarité sonore ») et son indice est lié à l'objet concerné (Boîte en carton), alors que B omet cet objet.",
+      "nouvelle_en": "A"
+    },
+    {
+      "cas": "cas-08",
+      "essai": 1,
+      "gagnant": "nouvelle",
+      "comment": "juge",
+      "raison": "B admet la faiblesse de sa vue sans l'éluder, puis rattache sa déposition précédente (l'ombre rousse) à la question de l'inspecteur, ce qui donne des indices liés aux bons lieux et suspects, alors que A se contente de la confession sur sa vue.",
+      "nouvelle_en": "B"
+    },
+    {
+      "cas": "cas-09",
+      "essai": 1,
+      "gagnant": "reference",
+      "comment": "juge",
+      "raison": "Réponse B reste fidèle à la personnalité gourmande et au mensonge du suspect (détourne vers le saumon, sans avouer), alors que A est plus informative mais plus plate, avec un carnet et une réplique moins vivants.",
+      "nouvelle_en": "A"
+    },
+    {
+      "cas": "cas-10",
+      "essai": 1,
+      "gagnant": "reference",
+      "comment": "juge",
+      "raison": "La réponse A reste fidèle à la personnalité du chaton (hésitation sur l'heure, contradiction légère), répond aux deux questions, et fait monter le stress de façon plausible, alors que B fait baisser le stress sans aucune flatterie.",
+      "nouvelle_en": "B"
+    }
+  ]
+}

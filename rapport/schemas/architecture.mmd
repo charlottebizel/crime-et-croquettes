@@ -1,0 +1,24 @@
+flowchart TB
+  subgraph NAV["Navigateur du joueur"]
+    T["Pages Django<br/>(templates : accueil, tarifs, légal, comptes)"]
+    V["Écrans de jeu Vue 3<br/>(sans build, static/js/jeu)"]
+  end
+  subgraph RENDER["Render (Oregon) — gunicorn + Django 5.2"]
+    VUES["Vues et API JSON<br/>jeu/api.py · jeu/views.py<br/>(connexion, droits vérifiés)"]
+    SERV["Règles du jeu<br/>jeu/services.py<br/>(quotas AVANT l'appel)"]
+    IA["ia/services.py<br/>seul point d'appel au modèle"]
+    VAL["ia/validation.py<br/>sortie = donnée non fiable"]
+    JOUR["Journal AppelIA<br/>(jetons, coût, durée, erreur)"]
+  end
+  DB[("Neon PostgreSQL<br/>(Ohio)")]
+  OR["OpenRouter<br/>openai/gpt-6-luna<br/>ZDR, data_collection: deny"]
+  T -- "HTML" --> VUES
+  V -- "fetch JSON + jeton CSRF" --> VUES
+  VUES --> SERV --> IA
+  IA -- "prompt + json_schema strict<br/>clé dans les variables d'env." --> OR
+  OR -- "réponse JSON" --> IA
+  IA --> VAL
+  IA --> JOUR
+  VAL -- "réponse validée" --> SERV
+  SERV --> DB
+  JOUR --> DB

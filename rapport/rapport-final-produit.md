@@ -288,11 +288,9 @@ Le 26/12, nous avons audité les **12 écrans** du site, de l'accueil au tableau
 
 ### 9. Organisation du binôme
 
-> Section à relire et compléter avec Charlotte.
-
-- **Répartition** : backend, IA et infrastructure pour Charlotte, frontend pour Loïc, avec des échanges (Loïc a aussi écrit des vues : données de démo, interrogatoire, cartes, accusation, rejoindre par code ; Charlotte a écrit l'écran « Nouvelle enquête » et la page légale).
-- **Suivi** : chacun tient son dossier `docs/<prénom>/` (état, journal du jour, tickets). Une tâche = une branche = une pull request, nommée `revue-NN/nom-de-la-feature`.
-- **Chiffres au 29/12/2026** : 57 pull requests, 420 tests automatiques (tous passent sans appel payant), CI verte à chaque fusion, 4 décisions d'équipe écrites (`docs/decisions/`).
-- **Agents** : le code est écrit par nos agents, encadrés par `AGENTS.md` (jamais de push sur `main`, tests et lint avant de dire « fini », chaque fichier expliqué). Nous relisons, testons dans le navigateur et faisons git nous-mêmes.
-
-> **[À COMPLÉTER avec Charlotte :]** planning prévu / réel (heures par personne), rôles du cours (lead technique, référent QA, référent déploiement).
+- **Répartition** : backend, IA et infrastructure pour Charlotte, frontend pour Loïc, avec des échanges (Loïc a aussi écrit des vues : données de démo, interrogatoire, cartes, accusation, rejoindre par code ; Charlotte a écrit l'écran « Nouvelle enquête » et la page légale). Le détail par tâche est dans `rapport/repartition-des-taches.pdf`.
+- **Rôles du cours** : Charlotte est **lead technique backend** et **référente déploiement** (dépôt GitHub, Render, Neon, CI/CD, secrets) ; Loïc est **lead technique frontend** et **référent QA** (audit d'accessibilité, essais dans le navigateur, captures). Les tests automatiques sont écrits par les deux. Les rôles n'ont pas tourné comme le planning le proposait : chacun est resté sur son domaine, ce qui nous a fait gagner du temps mais a moins mélangé les compétences.
+- **Planning prévu et réel** : le planning prévoyait **80 h pour Loïc et 77 h pour Charlotte** (46 tâches). Nous n'avons **pas relevé les heures réellement passées** : c'est la première chose que nous ferons au TFE. Ce que montre l'historique du dépôt : **55 pull requests fusionnées** (29 ouvertes par Charlotte, 26 par Loïc), environ 80 commits répartis à parts presque égales (41 pour Charlotte, 37 pour Loïc). Tirer une carte, accuser, rejoindre par code et la landing page complète, prévus pour les semaines 4 à 6, ont glissé jusqu'au 26 décembre ; la boucle d'amélioration de l'interrogatoire n'a servi qu'au comparatif de modèles.
+- **Suivi** : chacun tient son dossier `docs/<prénom>/` (état, journal du jour, tickets). Une tâche = une branche = une pull request, nommée `revue-NN/nom-de-la-feature`. Quatre décisions d'équipe sont écrites dans `docs/decisions/` (D-001 Vue 3, D-002 accusation, D-003 relecture facultative, D-004 outils du méfait).
+- **Relecture** : obligatoire au début, elle est devenue facultative le 26/12 (D-003), parce qu'elle bloquait l'avancement ; la CI (lint, migrations, 426 tests) est restée obligatoire et chaque PR signale ce qui touche au domaine de l'autre.
+- **Agents** : le code est écrit par nos agents, encadrés par `AGENTS.md` (jamais de push sur `main`, tests et lint avant de dire « fini », chaque fichier expliqué). Nous relisons, testons dans le navigateur et en production, et décidons de chaque fusion.
