@@ -221,3 +221,6 @@ __marimo__/
 
 # Fichiers statiques collectés pour la production
 staticfiles/
+
+# Carnets métacognitifs : documents personnels, déposés sur Teams, pas dans le dépôt public
+rapport/carnet-metacognitif-*
