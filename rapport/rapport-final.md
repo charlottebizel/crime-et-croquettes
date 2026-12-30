@@ -181,7 +181,7 @@ Le 26/12, nous avons audité les **12 écrans**, sur ordinateur (1280 px) et té
 
 **Corrections** : lien plus foncé sur le fond kraft (contraste 4,2:1 → 6:1), conversation et tableaux de l'administrateur utilisables au clavier, nom lu des cartes suspect repris du texte visible, boutons de 44 px, champs en 16 px, icône d'onglet. Des tests automatiques vérifient ces points (langue, titre principal unique, texte alternatif, étiquette de chaque champ).
 
-> **[À COMPLÉTER : essais manuels.]** Une partie avec le lecteur d'écran NVDA et sur un vrai téléphone : ce qui marche, ce qui gêne.
+**Essai manuel avec un lecteur d'écran** (Charlotte, 30/12) : une partie parcourue avec NVDA sous Windows, au clavier, sans blocage. Le téléphone n'a été vérifié que par l'affichage à 390 px (audit ci-dessus), pas sur un appareil réel.
 
 ### 8. Bilan produit
 
