@@ -33,7 +33,6 @@ RACINES = (
     "couteau",
     "poignard",
     "pistolet",
-    "fusil",
     "bombe",
     "bless",
     "tortur",
@@ -41,6 +40,8 @@ RACINES = (
     "drogu",
     "decapit",
     "egorg",
+    "etrangl",
+    "strangul",
     "massacr",
     "terroris",
     "kidnapp",
@@ -77,6 +78,8 @@ MOTS = frozenset(
         "noyes",
         "noyade",
         "guerre",
+        "fusil",  # mot exact : « fusilli » (les pâtes) doit passer
+        "fusils",
     }
 )
 
@@ -91,6 +94,11 @@ EXCEPTIONS = (
     "sang froid",
     "nature morte",
     "point mort",
+    "bombe de bain",
+    "bombes de bain",
+    "guerre des coussins",
+    "guerre de coussins",
+    "guerre des polochons",
 )
 
 # Idées proposées à la place : des méfaits de vie domestique de chats,

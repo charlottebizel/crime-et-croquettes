@@ -316,7 +316,7 @@ Les noms ci-dessous sont **le contrat**. Pour les écrans de jeu (Vue), ce sont 
 ```python
 [
   {"type": "suspects", "titre": "Suspects", "cases": [{"id": 1, "nom": "Duchesse", "etat": "barre"}, ...]},
-  {"type": "objets",   "titre": "Objets",   "cases": [...]},
+  {"type": "objets",   "titre": "Outils du méfait",   "cases": [...]},
   {"type": "lieux",    "titre": "Lieux",    "cases": [...]},
 ]
 ```

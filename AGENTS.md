@@ -9,7 +9,7 @@ Ce fichier est lu par l'agent de chaque membre du groupe, à chaque session. Gar
 | Prénom | Nom d'auteur git (`git config user.name`) | Dossier | Travaille sur |
 | --- | --- | --- | --- |
 | Loïc | Qoquan | `docs/loic/` | Frontend : écrans Vue 3, templates Django, CSS, illustrations, landing page ; quelques vues simples |
-| Charlotte | charlottebizel (à vérifier sur sa machine) | `docs/charlotte/` | Backend : modèles, vues, IA, quotas, journal des coûts, tests ; dépôt GitHub, Render, Neon, CI/CD |
+| Charlotte | charlotte | `docs/charlotte/` | Backend : modèles, vues, IA, quotas, journal des coûts, tests ; dépôt GitHub, Render, Neon, CI/CD |
 
 Tu travailles pour **une seule personne** : celle dont le nom d'auteur git est celui de cette machine. Lance `git config user.name` et retrouve sa ligne. Si aucune ligne ne correspond, demande son prénom avant tout.
 

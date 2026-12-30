@@ -31,6 +31,9 @@ URL = reverse("jeu:nouvelle")
         "Une flaque de sang dans la cuisine",
         "Le chat blessé",
         "Mort sur le canapé",
+        "Le chat étranglé",
+        "Le fusil du chasseur",
+        "La guerre des gangs",
     ],
 )
 def test_theme_sombre_detecte(theme):
@@ -46,6 +49,9 @@ def test_theme_sombre_detecte(theme):
         "Le chat mort de rire",  # exception
         "Garder son sang-froid devant le vase",  # exception
         "Les croquettes mélangées au piment",
+        "Les fusilli volés",  # pâtes, pas « fusil »
+        "La bombe de bain disparue",  # exception
+        "La guerre des coussins",  # exception
     ],
 )
 def test_theme_leger_accepte(theme):
