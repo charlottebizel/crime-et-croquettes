@@ -1,0 +1,9 @@
+flowchart TB
+  B["Branche revue-NN/…<br/>(une tâche = une branche)"] --> PR["Pull request"]
+  PR --> CI["GitHub Actions « Qualité et tests »<br/>Ruff lint + format<br/>migrations à jour<br/>check --deploy<br/>pytest (IA_FOURNISSEUR=faux)"]
+  CI -- "vert" --> M["Fusion sur main"]
+  M --> CI2["CI relancée sur main"]
+  CI2 -- "vert" --> H["Job « Déploiement Render »<br/>Deploy Hook (secret GitHub)"]
+  H --> R["Render : pip install, collectstatic,<br/>migrate, gunicorn (timeout 200 s)"]
+  R --> P["Production<br/>crime-et-croquettes.onrender.com"]
+  S["Secrets : variables d'env. Render<br/>(SECRET_KEY, DATABASE_URL,<br/>OPENROUTER_API_KEY)"] -.-> R

@@ -1,0 +1,41 @@
+{
+  "nom": "essai-luna",
+  "consigne": "depart",
+  "modele": "openai/gpt-6-luna",
+  "fournisseur": "openrouter",
+  "mis_de_cote": false,
+  "date": "2026-12-30T11:00:21",
+  "cout_total_usd": 0.000163,
+  "duree_moyenne_ms": 5203,
+  "reponses": [
+    {
+      "cas": "cas-01",
+      "essai": 1,
+      "modele": "openai/gpt-6-luna",
+      "erreur": "",
+      "reponse": {
+        "reponse": "Duchesse se faisait brosser sur son coussin du salon pendant toute la sieste. Une fourrure pareille ne s’entretient pas toute seule, enfin !",
+        "stress": 20,
+        "indices": [
+          {
+            "texte": "Duchesse affirme qu’elle se faisait brosser sur son coussin du salon pendant toute la sieste.",
+            "liens": [
+              "Duchesse",
+              "Salon"
+            ]
+          }
+        ]
+      },
+      "duree_ms": 5203,
+      "cout_usd": 0.0001627,
+      "jetons": [
+        847,
+        156
+      ],
+      "controles": {
+        "format": true,
+        "personnage": true
+      }
+    }
+  ]
+}

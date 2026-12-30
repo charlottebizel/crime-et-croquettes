@@ -1,0 +1,71 @@
+classDiagram
+  direction LR
+  class User {
+    username
+    email
+    password (haché)
+  }
+  class Profil {
+    pseudo : str
+    cree_le : datetime
+  }
+  class Palier {
+    nom : str
+    prix_mensuel_eur : decimal
+    parties_par_mois : int
+    questions_par_partie : int
+    cartes_par_partie : int
+  }
+  class Enquete {
+    titre : str
+    synopsis : text
+    theme : str
+    difficulte : facile|normal|difficile
+    statut : generation|prete|erreur
+  }
+  class Suspect {
+    numero : 1..5
+    nom, role, personnalite : str
+    apparence : json
+    alibi : text
+    alibi_est_vrai : bool
+    connaissances, secret : text
+    stress_initial : 0..100
+  }
+  class Objet {
+    nom : str
+    description : text
+  }
+  class Lieu {
+    nom : str
+    description : text
+  }
+  class CartePreuve {
+    code : str
+    titre, texte : str
+    ordre : int
+  }
+  class AppelIA {
+    type : generation|interrogatoire|evaluation
+    modele : str
+    jetons_entree, jetons_sortie : int
+    cout_usd : decimal
+    duree_ms : int
+    succes : bool
+    erreur_type : str?
+  }
+  User "1" -- "1" Profil
+  Profil "0..*" --> "1" Palier
+  Enquete "0..*" --> "0..1" User : creee_par
+  Enquete "1" *-- "5" Suspect
+  Enquete "1" *-- "5" Objet : outils du méfait
+  Enquete "1" *-- "5" Lieu
+  Enquete "1" *-- "6" CartePreuve
+  Enquete "0..*" --> "0..1" Suspect : coupable
+  Enquete "0..*" --> "0..1" Objet : objet_crime
+  Enquete "0..*" --> "0..1" Lieu : lieu_crime
+  CartePreuve "0..*" --> "0..1" Suspect
+  CartePreuve "0..*" --> "0..1" Objet
+  CartePreuve "0..*" --> "0..1" Lieu
+  Enquete "0..*" --> "0..1" AppelIA : appel_ia
+  AppelIA "0..*" --> "0..1" User : utilisateur

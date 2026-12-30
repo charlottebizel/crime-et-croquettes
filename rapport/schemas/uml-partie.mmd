@@ -1,0 +1,61 @@
+classDiagram
+  direction LR
+  class Partie {
+    code_invitation : str unique
+    statut : en_cours|gagnee|perdue
+    questions_posees : int
+    cree_le, terminee_le : datetime
+  }
+  class Participation {
+    role : hote|enqueteur
+    masquee_le : datetime?
+  }
+  class EtatSuspect {
+    stress : 0..100
+  }
+  class CarteTiree {
+    tiree_le : datetime
+  }
+  class Message {
+    est_suspect : bool
+    texte : text
+    stress_avant, stress_apres : int
+  }
+  class EntreeCarnet {
+    type : temoignage|preuve
+    texte : text
+  }
+  class AvisCarnet {
+    avis : fiable|douteux|faux
+    note : str
+  }
+  class CaseFiche {
+    etat : inconnu|barre|valide
+  }
+  class Accusation {
+    correcte : bool
+  }
+  class Enquete
+  class User
+  class Suspect
+  class CartePreuve
+  class AppelIA
+  Partie "0..*" --> "1" Enquete
+  Partie "0..*" --> "1" User : hote
+  Partie "1" *-- "1..6" Participation
+  Participation "0..*" --> "1" User : joueur
+  Partie "1" *-- "5" EtatSuspect
+  EtatSuspect "0..*" --> "1" Suspect
+  Partie "1" *-- "0..*" CarteTiree
+  CarteTiree "0..*" --> "1" CartePreuve
+  Partie "1" *-- "0..*" Message
+  Message "0..*" --> "1" Suspect
+  Message "0..*" --> "0..1" AppelIA : appel_ia
+  Partie "1" *-- "0..*" EntreeCarnet
+  EntreeCarnet "0..1" --> "0..1" Message : message
+  EntreeCarnet "1" *-- "0..*" AvisCarnet : un par joueur
+  AvisCarnet "0..*" --> "1" User
+  Partie "1" *-- "0..*" CaseFiche : 15 par joueur
+  CaseFiche "0..*" --> "1" User
+  Partie "1" *-- "0..*" Accusation
+  Accusation "0..*" --> "1" User

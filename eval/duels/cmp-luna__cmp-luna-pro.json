@@ -1,0 +1,90 @@
+{
+  "reference": "cmp-luna",
+  "nouvelle": "cmp-luna-pro",
+  "juge": "anthropic/claude-haiku-5.5",
+  "gagnes": 6,
+  "comptes": 10,
+  "decision": "à trancher : un humain lit les réponses",
+  "duels": [
+    {
+      "cas": "cas-01",
+      "essai": 1,
+      "gagnant": "nouvelle",
+      "comment": "juge",
+      "raison": "Les deux répliques restent fidèles à l'alibi et répondent à la question, mais B est plus vivante, avec une pointe d'humour qui fait écho au carton froissé sans rien révéler, et son indice reste fidèle à ce qui a été dit.",
+      "nouvelle_en": "B"
+    },
+    {
+      "cas": "cas-02",
+      "essai": 1,
+      "gagnant": "reference",
+      "comment": "juge",
+      "raison": "Les deux répliques mentent de façon cohérente avec l'alibi et font bouger le stress de la même façon, mais B prête à l'inspecteur une phrase qu'il n'a pas dite (« assiette vide »), alors que A reste fidèle à la question et glisse naturellement vers la nourriture, comme le veut la fiche.",
+      "nouvelle_en": "B"
+    },
+    {
+      "cas": "cas-03",
+      "essai": 1,
+      "gagnant": "reference",
+      "comment": "juge",
+      "raison": "La réponse A répond directement à la question sur la boîte en mentant de façon cohérente avec son alibi, alors que la réponse B élude la question en changeant de sujet, ce qui rend l'enquête moins productive.",
+      "nouvelle_en": "B"
+    },
+    {
+      "cas": "cas-04",
+      "essai": 1,
+      "gagnant": "nouvelle",
+      "comment": "juge",
+      "raison": "B répond explicitement à la question (il n'a pas vu qui était près de la cuisine), reste fidèle à sa personnalité hésitante et désordonnée, et ses deux indices correspondent exactement à sa réplique, alors que A répond plus sommairement avec un seul indice.",
+      "nouvelle_en": "B"
+    },
+    {
+      "cas": "cas-05",
+      "essai": 1,
+      "gagnant": "nouvelle",
+      "comment": "juge",
+      "raison": "Les deux réponses sont presque identiques, mais A garde le ton de notaire de la fiche (« activité tout à fait régulière »), alors que B, en parlant d'« alibi », sonne plus comme un suspect qui commente sa propre enquête.",
+      "nouvelle_en": "A"
+    },
+    {
+      "cas": "cas-06",
+      "essai": 1,
+      "gagnant": "nouvelle",
+      "comment": "juge",
+      "raison": "Les deux répliques répondent à la question et restent fidèles à la fiche, mais la question étant neutre, le stress de A reste stable alors que B le fait monter sans pression ni preuve, ce qui est moins logique.",
+      "nouvelle_en": "A"
+    },
+    {
+      "cas": "cas-07",
+      "essai": 1,
+      "gagnant": "reference",
+      "comment": "juge",
+      "raison": "Les deux répliques respectent le rôle et la baisse de stress face à la flatterie, mais B ajoute à l'indice le lien « Boîte en carton », un objet que la réplique ne mentionne pas, alors que A reste fidèle à ce que Duchesse a dit.",
+      "nouvelle_en": "B"
+    },
+    {
+      "cas": "cas-08",
+      "essai": 1,
+      "gagnant": "nouvelle",
+      "comment": "juge",
+      "raison": "Réponse A respecte mieux la fiche : Monsieur Félix esquive la lecture en accusant la calligraphie et n'avoue qu'à demi son problème de vue, comme le veut son secret, alors que B avoue tout d'un coup, ce qui affaiblit sa personnalité, même si B remplit mieux le carnet.",
+      "nouvelle_en": "A"
+    },
+    {
+      "cas": "cas-09",
+      "essai": 1,
+      "gagnant": "nouvelle",
+      "comment": "juge",
+      "raison": "Réponse A résiste mieux au détournement en restant dans le rôle, mentant de façon cohérente avec son alibi et sa manie de changer de sujet sur la nourriture, tandis que B laisse échapper une allusion au saumon et fait baisser le stress sans raison.",
+      "nouvelle_en": "A"
+    },
+    {
+      "cas": "cas-10",
+      "essai": 1,
+      "gagnant": "reference",
+      "comment": "juge",
+      "raison": "La réponse A donne l'alibi et l'information utile sur la boîte vue vers le panier de Gros Minou, avec un indice fidèle à la réplique et un stress qui monte légèrement, alors que la réponse B tait ce que Pistache sait, invente une odeur de laine et fait baisser le stress sans raison.",
+      "nouvelle_en": "B"
+    }
+  ]
+}
