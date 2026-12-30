@@ -129,7 +129,7 @@ Losange plein : composition (supprimer l'enquête ou la partie supprime ses él�
 - **Au merge sur `main`** : la CI repasse ; verte, elle appelle le Deploy Hook de Render, qui installe, lance `collectstatic` et les migrations, puis redémarre `gunicorn` (`gunicorn.conf.py`, 200 s).
 - **Secrets** : `SECRET_KEY`, `DATABASE_URL`, `OPENROUTER_API_KEY` en variables d'environnement de Render ; le Deploy Hook est un secret GitHub ; `.env` est ignoré par git, `.env.example` liste les variables sans valeur.
 - **Logs** : onglet Logs de Render ; journal `AppelIA` et tableau des coûts pour l'IA.
-- **Workflow git** : une tâche par branche (`revue-NN/…`) et par PR, jamais de push sur `main` (règle d'`AGENTS.md`). La protection de `main` sur GitHub a été retirée quand la relecture est devenue facultative (D-003) ; la remettre, avec la CI obligatoire avant la fusion, est la première chose à refaire. Pipeline refait pour cette stack, rien n'est repris du projet 1.
+- **Workflow git** : une tâche par branche (`revue-NN/…`) et par PR, jamais de push sur `main` (règle d'`AGENTS.md`). La protection de `main` sur GitHub, retirée quand la relecture est devenue facultative (D-003), a été remise le 30/12 : pull request et CI « Qualité et tests » obligatoires avant la fusion, sans relecture obligatoire, administrateurs compris, pas de push forcé. Pipeline refait pour cette stack, rien n'est repris du projet 1.
 
 ### 9. Difficultés techniques et solutions
 

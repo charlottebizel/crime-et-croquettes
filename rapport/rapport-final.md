@@ -9,7 +9,7 @@ Projet d'intégration de développement · 2026-2027 · Enseignant : Thibault Si
 | Nom et prénom | Rôle(s) dans l'équipe | Contribution principale |
 | --- | --- | --- |
 | **BIZEL Charlotte** | Lead technique backend, référente déploiement | Modèles et migrations, appels au modèle (prompts, schémas, validation, quatre erreurs), génération d'enquête, quotas, journal des appels et pricing, page légale, suppression du compte, dépôt GitHub, Render, Neon, CI/CD ; partie technique de ce rapport |
-| **NOM_LOIC Loïc** | Lead technique frontend, référent QA | Écrans de jeu en Vue 3 et templates, CSS et illustrations, landing page, tableau de bord des coûts, cartes, accusation, rejoindre par code, données de démo, audit d'accessibilité et captures ; partie produit de ce rapport |
+| **BOULANGER Loïc** | Lead technique frontend, référent QA | Écrans de jeu en Vue 3 et templates, CSS et illustrations, landing page, tableau de bord des coûts, cartes, accusation, rejoindre par code, données de démo, audit d'accessibilité et captures ; partie produit de ce rapport |
 
 | | |
 | --- | --- |
@@ -114,16 +114,22 @@ Un ami qui rejoint avec le code (capture `10-rejoindre.png` dans le dépôt) arr
 
 **Quand l'IA échoue.** Quatre pannes (délai dépassé, service en panne, crédit épuisé, réponse invalide) peuvent être provoquées par l'administrateur pour la démonstration. Le joueur voit un message clair, sa question reste dans le champ, rien n'est compté dans son quota, jamais de message technique (détail technique : partie technique §3.3 et §4.1).
 
+| | |
+| --- | --- |
+| ![Panne](printscreen/final/18-erreur-panne.png) | ![Crédit épuisé](printscreen/final/19-erreur-credit.png) |
+| *Fournisseur en panne : le joueur peut continuer à consulter ses indices et sa fiche.* | *Crédit épuisé : les interrogatoires sont suspendus, le reste du jeu fonctionne.* |
+| ![Réponse invalide](printscreen/final/20-erreur-invalide.png) | ![Délai dépassé](printscreen/final/21-erreur-delai.png) |
+| *Réponse inexploitable : « Le suspect a marmonné une réponse incompréhensible. Reformulez votre question. »* | *Délai dépassé : « Réessayez dans un instant. » Dans les quatre cas, la question reste dans le champ.* |
+
+Les quatre cas ont été provoqués le 30/12 en local par le réglage administrateur `ModeErreurIA`, sans appel réel au modèle.
+
 ### 4. Rôles et données du joueur
 
 - **Joueur** : il ne voit que ses enquêtes et celles qu'il a rejointes ; le serveur le vérifie à chaque requête (une partie d'un autre répond « introuvable »).
 - **Administrateur** : tableau des coûts de l'IA (par jour, par joueur, derniers appels, part du budget consommée), palier d'un joueur, erreurs IA pour la démonstration.
 - **Le joueur garde la main sur ses données** : retirer une enquête de sa liste sans gêner les autres (elle revient s'il rejoint à nouveau avec le code) ; **supprimer son compte** depuis le pied de chaque page, avec confirmation par mot de passe.
 
-| | |
-| --- | --- |
-| ![Tableau des coûts](printscreen/couts-euros.png) | ![Erreur délai dépassé](printscreen/erreur-ia-delai.jpg) |
-| *Tableau des coûts (administrateur) : coût par jour, par joueur, derniers appels, en euros au taux du jour de la BCE.* | *Erreur « délai dépassé » provoquée depuis l'administration : message clair, question conservée.* |
+![Tableau des coûts (administrateur), 30 derniers jours : coût total, nombre d'appels, coût moyen, part du budget de 1 € consommée, coût par jour, par joueur et derniers appels, en euros au taux BCE. Capture locale du 30/12 : les 54 appels sont les vrais appels payés du comparatif de modèles (0,06 €, 5,6 % du budget), lancés en ligne de commande, donc sans compte (« Compte supprimé » dans le tableau).](printscreen/final/17-couts-reels.png)
 
 ### 5. Pricing et coûts réels
 
@@ -335,7 +341,7 @@ Losange plein : composition (supprimer l'enquête ou la partie supprime ses él�
 - **Au merge sur `main`** : la CI repasse ; verte, elle appelle le Deploy Hook de Render, qui installe, lance `collectstatic` et les migrations, puis redémarre `gunicorn` (`gunicorn.conf.py`, 200 s).
 - **Secrets** : `SECRET_KEY`, `DATABASE_URL`, `OPENROUTER_API_KEY` en variables d'environnement de Render ; le Deploy Hook est un secret GitHub ; `.env` est ignoré par git, `.env.example` liste les variables sans valeur.
 - **Logs** : onglet Logs de Render ; journal `AppelIA` et tableau des coûts pour l'IA.
-- **Workflow git** : une tâche par branche (`revue-NN/…`) et par PR, jamais de push sur `main` (règle d'`AGENTS.md`). La protection de `main` sur GitHub a été retirée quand la relecture est devenue facultative (D-003) ; la remettre, avec la CI obligatoire avant la fusion, est la première chose à refaire. Pipeline refait pour cette stack, rien n'est repris du projet 1.
+- **Workflow git** : une tâche par branche (`revue-NN/…`) et par PR, jamais de push sur `main` (règle d'`AGENTS.md`). La protection de `main` sur GitHub, retirée quand la relecture est devenue facultative (D-003), a été remise le 30/12 : pull request et CI « Qualité et tests » obligatoires avant la fusion, sans relecture obligatoire, administrateurs compris, pas de push forcé. Pipeline refait pour cette stack, rien n'est repris du projet 1.
 
 ### 9. Difficultés techniques et solutions
 

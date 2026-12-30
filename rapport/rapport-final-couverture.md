@@ -9,7 +9,7 @@ Projet d'intégration de développement · 2026-2027 · Enseignant : Thibault Si
 | Nom et prénom | Rôle(s) dans l'équipe | Contribution principale |
 | --- | --- | --- |
 | **BIZEL Charlotte** | Lead technique backend, référente déploiement | Modèles et migrations, appels au modèle (prompts, schémas, validation, quatre erreurs), génération d'enquête, quotas, journal des appels et pricing, page légale, suppression du compte, dépôt GitHub, Render, Neon, CI/CD ; partie technique de ce rapport |
-| **NOM_LOIC Loïc** | Lead technique frontend, référent QA | Écrans de jeu en Vue 3 et templates, CSS et illustrations, landing page, tableau de bord des coûts, cartes, accusation, rejoindre par code, données de démo, audit d'accessibilité et captures ; partie produit de ce rapport |
+| **BOULANGER Loïc** | Lead technique frontend, référent QA | Écrans de jeu en Vue 3 et templates, CSS et illustrations, landing page, tableau de bord des coûts, cartes, accusation, rejoindre par code, données de démo, audit d'accessibilité et captures ; partie produit de ce rapport |
 
 | | |
 | --- | --- |
