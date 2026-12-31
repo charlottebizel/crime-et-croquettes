@@ -1,5 +1,5 @@
 # CI/CD (spec §11) — à chaque PR et à chaque push sur main :
-#   1. qualité : Ruff (lint + format), check --deploy, pytest (faux fournisseur IA) ;
+#   1. qualité : Ruff (lint + format), check --deploy, build (collectstatic), pytest (faux fournisseur IA) ;
 #   2. sur main uniquement, si tout est vert : déploiement via le Deploy Hook Render.
 # Aucun appel IA réel ici (IA_FOURNISSEUR=faux) : la CI ne coûte rien.
 
@@ -54,6 +54,15 @@ jobs:
           DEBUG: "False"
           ALLOWED_HOSTS: crime-et-croquettes.onrender.com
         run: python manage.py check --deploy
+
+      # Build : comme Render au déploiement. WhiteNoise compresse et versionne
+      # les fichiers statiques ; une image ou une police manquante dans le CSS
+      # fait échouer l'étape ici, au lieu de casser la production.
+      - name: Build (fichiers statiques)
+        env:
+          DEBUG: "False"
+          ALLOWED_HOSTS: crime-et-croquettes.onrender.com
+        run: python manage.py collectstatic --noinput
 
       - name: Tests
         env:
