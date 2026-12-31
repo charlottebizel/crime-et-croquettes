@@ -6,26 +6,30 @@ Le joueur incarne l'**Inspecteur Moustache**. Une IA génère une enquête (susp
 
 Projet 2 du cours 5IDEV — un produit avec l'IA au cœur.
 
+- **Production** : https://crime-et-croquettes.onrender.com/ (offre gratuite de Render : le premier chargement après une pause prend environ une minute)
+- **Dépôt** : https://github.com/charlottebizel/crime-et-croquettes
+- **Rapport final** : [`rapport/rapport-final.pdf`](rapport/rapport-final.pdf)
+
 ## Équipe
 
 | Membre | Rôle principal |
 |---|---|
-| Charlotte | Backend Django, dépôt GitHub, Render, Neon, CI/CD |
-| Loïc | Frontend : écrans Vue 3, templates Django, CSS, illustrations |
+| BIZEL Charlotte | Backend Django, IA, quotas et coûts ; dépôt GitHub, Render, Neon, CI/CD. Rôles du cours : lead technique backend, référente déploiement |
+| BOULANGER Loïc | Frontend : écrans Vue 3, templates Django, CSS, illustrations, landing page. Rôles du cours : lead technique frontend, référent QA |
 
-Les rôles du cours (lead technique, référent QA, référent déploiement) tournent chaque semaine.
+Les rôles du cours n'ont pas tourné : chacun est resté sur son domaine (voir le rapport final, partie produit §9).
 
 ## Stack
 
-- **Backend** : Python 3.12, Django 5
+- **Backend** : Python 3.10 ou plus (3.12 dans la CI), Django 5.2
 - **Frontend** : templates Django pour les pages de contenu, **Vue 3** pour les écrans de jeu (API JSON, sans étape de build, voir `docs/decisions/D-001-vue-ecrans-de-jeu.md`)
 - **Base de données** : PostgreSQL sur Neon
 - **Hébergement** : Render (gunicorn + WhiteNoise)
-- **IA** : OpenRouter (appels uniquement côté serveur)
+- **IA** : OpenRouter, modèle `openai/gpt-6-luna` (appels uniquement côté serveur, par `ia/services.py`)
 - **Qualité** : Ruff, pytest, GitHub Actions
 
 Détails techniques et contrat backend ↔ frontend : [`docs/specification.md`](docs/specification.md).
-Règles de travail sur le dépôt : [`CLAUDE.md`](CLAUDE.md).
+Règles de travail sur le dépôt : [`AGENTS.md`](AGENTS.md). Décisions d'équipe : [`docs/decisions/`](docs/decisions/).
 
 ## Installation locale
 
@@ -33,18 +37,41 @@ Règles de travail sur le dépôt : [`CLAUDE.md`](CLAUDE.md).
 python -m venv .venv
 # Windows : .venv\Scripts\activate    —    macOS/Linux : source .venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env        # puis compléter les valeurs (voir CLAUDE.md)
+cp .env.example .env              # puis compléter les valeurs (tableau ci-dessous)
 python manage.py migrate
+python manage.py charger_demo     # enquête de démo, partie SAUMON42, paliers, comptes admin / moustache / joueur
 python manage.py runserver
 ```
 
-Le site est alors sur http://127.0.0.1:8000/.
+Le site est alors sur http://127.0.0.1:8000/. `charger_demo` affiche le mot de passe des comptes de démo (ou utilise la variable `DEMO_MOT_DE_PASSE`). Sans `DATABASE_URL`, la base est un fichier SQLite local.
+
+**Variables d'environnement** (`.env` en local, onglet Environment de Render en production ; ne jamais commiter de vraie valeur) :
+
+| Variable | Rôle |
+|---|---|
+| `SECRET_KEY`, `DEBUG`, `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS` | Réglages Django (en production : `DEBUG=False` et le domaine Render) |
+| `DATABASE_URL` | Base PostgreSQL (Neon) ; absente = SQLite local |
+| `IA_FOURNISSEUR` | `faux` (gratuit : tests, CI, développement) ou `openrouter` (vrais appels) |
+| `OPENROUTER_API_KEY` | Clé OpenRouter, seulement côté serveur |
+| `IA_MODELE_GENERATION`, `IA_MODELE_INTERROGATOIRE` | Identifiants OpenRouter des modèles (`openai/gpt-6-luna`) |
+| `IA_DELAI_SECONDES`, `IA_MAX_JETONS_SORTIE`, `IA_DELAI_GENERATION_SECONDES`, `IA_MAX_JETONS_GENERATION` | Délai et plafond de jetons, pour une question et pour une génération |
+| `TAUX_CHANGE_URL`, `TAUX_DATE`, `BUDGET_IA_EUR` | Conversion dollar → euro (BCE) et budget affiché au tableau des coûts |
+
+**Vérifications** (les mêmes que la CI) :
+
+```bash
+ruff check . && ruff format --check .
+python manage.py check
+IA_FOURNISSEUR=faux pytest          # Windows PowerShell : $env:IA_FOURNISSEUR="faux"; pytest
+```
 
 ## Workflow Git
 
-- `main` = production : chaque merge déploie.
-- Une branche `feature/<nom>` par fonctionnalité.
-- Chaque Pull Request est **relue et approuvée par l'autre membre** avant le merge.
+- `main` = production : chaque merge déploie (GitHub Actions appelle le Deploy Hook de Render quand la CI est verte).
+- Une tâche = une branche = une pull request, nommée `revue-NN/nom-de-la-feature` (les premières branches s'appelaient `feature/<nom>`).
+- `main` est protégée : pas de push direct, une pull request et la CI « Qualité et tests » verte sont obligatoires avant la fusion.
+- La relecture par l'autre membre est **facultative** depuis le 26/12 (décision D-003) ; une PR qui touche au domaine de l'autre le signale dans sa description.
+- CI à chaque pull request : Ruff (lint et format), migrations à jour, `check --deploy`, `collectstatic` (build), `pytest` avec le faux fournisseur IA.
 
 ## Frontend
 
@@ -225,7 +252,7 @@ Page : `/parties/demo/` (`jeu:partie_demo`), publique, sans base de données ni 
 - La page (`templates/jeu/partie.html`) n'est qu'une coquille : l'écran est l'application Vue de `static/js/jeu/`.
 - API de démo : `GET /api/parties/demo/` (état de la partie) et `GET /api/parties/demo/suspects/<id>/` (un suspect et sa conversation), dans `jeu/api.py`. Données en dur dans `jeu/demo.py`, au format de la spec §6.
 - En démo : changer de suspect, onglets Carnet / Fiche (clavier compris), avis sur les témoignages et cases de la fiche fonctionnent dans le navigateur, sans être enregistrés. Questions, cartes et accusation sont inactives.
-- Le code des vraies actions (question, carte, avis, fiche) est déjà dans `EcranPartie.js` : il appellera les endpoints de la spec §5.4 quand Charlotte les aura écrits.
+- Sur une vraie partie, le même écran appelle les endpoints de la spec §5.4 (question, carte, avis, fiche, accusation).
 
 ## Historique des features
 
@@ -238,3 +265,5 @@ Page : `/parties/demo/` (`jeu:partie_demo`), publique, sans base de données ni 
 | Revue n°2 | `feature/revue-2` | `charger_demo`, Mes parties et vraies parties en lecture, tableau de bord des coûts (Vue), 28 tests |
 | Interroger un suspect | `revue-02/endpoint-interroger` | Endpoint POST question, quota, erreurs, 22 tests |
 | Boucle d'amélioration | `revue-03/boucle-amelioration` | Dossier `eval/`, commandes `eval_jouer` et `eval_duels`, 12 tests |
+
+La suite (fiche légale, génération d'enquête, cartes, accusation, outils du méfait, rapport final…) est dans la liste des pull requests fusionnées sur GitHub.
